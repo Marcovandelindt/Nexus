@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(ddev version *)",
+      "Bash(php --version)",
+      "Bash(composer --version)",
+      "Bash(npm --version)",
+      "Bash(/c/PHP/php --version)",
+      "Bash(/c/xampp/php/php --version)",
+      "PowerShell(ddev version *)",
+      "Bash(/c/ProgramData/ComposerSetup/bin/composer.bat --version)",
+      "Bash(ddev describe *)",
+      "Bash(powershell.exe -Command \"Get-Command ddev | Select-Object -ExpandProperty Source\")",
+      "Bash(wsl ddev *)",
+      "Bash(wsl bash *)"
+    ]
+  }
+}

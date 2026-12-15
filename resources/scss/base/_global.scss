@@ -1,0 +1,10 @@
+@use "../abstracts" as *;
+
+:focus-visible {
+    @include focus-ring;
+}
+
+::selection {
+    background-color: var(--color-primary);
+    color: var(--color-text-primary);
+}

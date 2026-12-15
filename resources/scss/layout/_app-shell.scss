@@ -1,0 +1,27 @@
+@use "../abstracts" as *;
+
+.app-shell {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+
+    @include respond-to("lg") {
+        grid-template-columns: 280px 1fr;
+    }
+}
+
+.app-topbar {
+    grid-column: 1 / -1;
+}
+
+.app-sidebar {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.app-content {
+    grid-column: 2;
+    grid-row: 2;
+    overflow: auto;
+}

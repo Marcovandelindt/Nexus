@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // Register modules here. Each entry requires:
+    //   provider   - The module's ServiceProvider class.
+    //   installed  - Whether schema and code are present. Always load migrations when true.
+    //   enabled    - Whether runtime functionality is active. Requires installed = true.
+    //   depends_on - Declared dependencies: ['module_key' => 'required'|'optional'].
+
+    // 'smart_home' => [
+    //     'provider'   => App\Modules\SmartHome\Providers\SmartHomeServiceProvider::class,
+    //     'installed'  => true,
+    //     'enabled'    => env('MODULE_SMART_HOME_ENABLED', true),
+    //     'depends_on' => [],
+    // ],
+];

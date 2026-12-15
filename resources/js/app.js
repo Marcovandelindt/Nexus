@@ -1,0 +1,24 @@
+/**
+ * Nexus — application entry point.
+ *
+ * Import component initializers here. Each initializer receives a DOM element
+ * and sets up behavior. Only runs when its [data-component] hook is present.
+ *
+ * Module initializers are imported from their module's resources/js/index.js:
+ * import { init as initSmartHome } from '../../app/Modules/SmartHome/resources/js/index.js';
+ */
+
+import { initDisclosure } from './components/disclosure.js';
+
+const initialized = new WeakSet();
+
+function bootstrap() {
+    for (const el of document.querySelectorAll('[data-component="disclosure"]')) {
+        if (!initialized.has(el)) {
+            initDisclosure(el);
+            initialized.add(el);
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', bootstrap);
