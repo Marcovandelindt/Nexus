@@ -2,7 +2,7 @@
 
 > **Document type:** Technical architecture baseline  
 > **Status:** Initial proposal
-> **Revision:** 5  
+> **Revision:** 6  
 > **Last updated:** 15 December 2026  
 > **Primary goal:** Build a personal, extensible data platform that collects, stores, connects, explores and visualizes information from the user's digital and physical environment.
 
@@ -72,8 +72,8 @@ The versions below are a starting baseline, not a reason to upgrade blindly. Con
 | Testing | Pest | Required for feature, unit and architecture tests; PHPUnit is its underlying test engine. |
 | Static analysis | PHPStan with Larastan | Run at a strict level and increase strictness as the codebase matures. |
 | Formatting | Laravel Pint | Automate formatting in local development and CI. |
-| Browser tests | Laravel Dusk or Playwright | Choose based on the interaction and test environment. |
-| Local environment | Docker Compose / DDEV | Keep local and production dependencies reproducible. |
+| Browser tests | Playwright | Browser behavior, accessibility and CSP regression tests. |
+| Local environment | DDEV | Standard local environment; commit reproducible project configuration. |
 
 ### 2.1 PHP version policy
 
@@ -192,11 +192,19 @@ app/
 │   ├── Support/
 │   ├── Modules/
 │   ├── Integrations/
+│   │   ├── Contracts/
+│   │   ├── Application/
+│   │   ├── Domain/
+│   │   └── Infrastructure/
 │   ├── Timeline/
 │   └── Relationships/
 │
 ├── Modules/
 │   ├── Integrations/
+│   │   ├── Contracts/
+│   │   ├── routes/
+│   │   ├── resources/
+│   │   ├── database/
 │   │   ├── Application/
 │   │   ├── Domain/
 │   │   ├── Infrastructure/
@@ -204,6 +212,10 @@ app/
 │   │   └── Providers/
 │   │
 │   └── [FutureModule]/
+│       ├── Contracts/
+│       ├── routes/
+│       ├── resources/
+│       ├── database/
 │       ├── Application/
 │       ├── Domain/
 │       ├── Infrastructure/
@@ -237,6 +249,8 @@ tests/
 ├── Architecture/
 └── Browser/
 ```
+
+Each Core capability follows the same layered convention shown for Integrations: `Contracts/` is public; `Application/`, `Domain/`, `Infrastructure/` and any other implementation namespaces are internal. Create layers only when needed. The composition root wires implementations to contracts.
 
 Module-owned routes, views and migrations live inside the module. Core infrastructure retains Laravel’s conventional directories. Tests and frontend assets may be module-local; Vite entry points and shared design tokens remain centrally managed.
 
@@ -362,6 +376,12 @@ A module exposes only `App\Modules\<Module>\Contracts\` to other modules, subjec
 - No Eloquent models, query builders, controllers or provider SDK types.
 - The owning module binds interfaces to implementations and documents compatibility and event semantics.
 
+**Core capability surface**
+
+- Modules may import only `App\Core\<Capability>\Contracts\` from Core.
+- The same restriction applies between distinct Core capabilities. Implementations are private; the composition root may wire them explicitly.
+- Core contracts must not expose internal implementation types or module-specific types.
+
 **Internal ports**
 
 - `Domain/Ports/` contains internal abstractions such as persistence ports.
@@ -378,7 +398,15 @@ arch('music domain is private')
     ->not->toBeUsedIn('App\Modules\Gaming');
 ```
 
-- Generate equivalent checks for every module pair and every private namespace.
+- Generate equivalent checks for every module pair and every private namespace, and for every Core capability against modules and other capabilities. For example:
+
+```php
+arch('core integration implementation is private')
+    ->expect('App\Core\Integrations\Application')
+    ->not->toBeUsedIn('App\Modules');
+```
+
+- Enforce a namespace allowlist for cross-boundary imports (including fully qualified references), so newly introduced private namespaces are not accidentally exposed. Test the checks with deliberately forbidden dependencies.
 - Check Core and Shared dependency direction and verify imports against declared dependencies.
 - Review or test database access separately; namespace checks cannot detect raw SQL.
 - Run these checks in CI. Validate example APIs against the installed Pest version.
@@ -389,7 +417,7 @@ arch('music domain is private')
 
 - Shared depends on neither Core nor modules.
 - Core may depend on Shared, never concrete modules or their contracts.
-- Modules may depend on Core and Shared.
+- Modules may depend on Shared and public Core capability contracts only; no imports of Core implementation classes.
 - The composition root may reference concrete module providers solely for registration.
 
 **Between modules**
@@ -707,11 +735,11 @@ Domain tables remain authoritative. Core owns the reference format, timeline pro
 
 **Identity and references**
 
-- Every internally identified entity uses a stable ULID (26-character canonical uppercase representation), including Core entities.
+- Every internally identified entity uses a stable ULID (26-character canonical lowercase representation), including Core entities.
 - Provider IDs remain separate provenance fields; imports map external identities to internal ULIDs.
 - `EntityReference` is an immutable value object with `module`, `type` and `id` fields.
-- Canonical serialization: `music:play:01ARZ3NDEKTSV4RRFFQ69G5FAV`.
-- Module and type keys are stable lowercase identifiers, independent of PHP classes and tables. Validate keys and ULIDs; disallow delimiters within components.
+- Canonical serialization: `music:play:01arz3ndektsv4rrffq69g5fav`.
+- Module and type keys are stable lowercase identifiers, independent of PHP classes and tables. Validate keys and ULIDs; disallow delimiters within components. Normalize valid ULIDs to lowercase at input boundaries before storage, lookup, comparison or serialization.
 - Modules register Core-owned resolver implementations. Resolve in batches and return public summaries, never Eloquent models.
 
 **Core-owned tables (logical schema)**
@@ -985,7 +1013,14 @@ Blade is responsible for server-rendered markup and presentation, SCSS for appea
 
 **Asset ownership**
 
-Shared assets live under the central `resources/` directory. Module-specific assets may live under the owning module's `resources/js/` and `resources/scss/` directories, consistent with section 3. Vite entry points and shared design tokens remain centrally managed. Do not maintain duplicate copies of a component in both locations.
+Shared assets live under the central `resources/` directory. Module-specific assets must live under the owning module's `resources/js/` and `resources/scss/` directories, consistent with section 3. Vite entry points and shared design tokens remain centrally managed. Do not maintain duplicate copies of a component in both locations.
+
+**Build registration**
+
+- Central `resources/js/app.js` explicitly imports module initializers from `../../app/Modules/<Module>/resources/js/index.js` when those files exist. Register initializers with the shared component bootstrap; execute only when the corresponding enabled module markup is present.
+- Central `resources/scss/app.scss` explicitly loads module styles using `@use "../../app/Modules/<Module>/resources/scss/index";`. Module SCSS consumes shared tokens through relative Sass imports. Scope styles to module components.
+- Adding a module with assets requires explicit central asset imports in addition to its registry entry. The registry controls server runtime contributions, not build-time discovery. Installed but disabled module assets may remain in the compiled bundle; they must not activate runtime behavior or contain secrets.
+- Remove imports when uninstalling module source files. Run the Vite production build in CI. Do not duplicate module assets under central `resources/js/modules` or `resources/scss/modules`.
 
 ```text
 resources/
@@ -1122,7 +1157,21 @@ All first-party styling must originate from the SCSS architecture and its compil
 
 - Never use HTML or Blade `style` attributes, including dynamically generated attributes.
 - Never embed `<style>` blocks in templates or inject stylesheets from JavaScript.
-- Do not assign CSS properties directly through JavaScript DOM style APIs, including `style.setProperty()` and `cssText`.
+- Do not assign ordinary CSS properties directly through JavaScript DOM style APIs or use `cssText`.
+- Narrow exception: external JavaScript may call `element.style.setProperty()` only with an explicitly declared component-local CSS custom property and a validated data value (e.g. bounded numeric progress, heatmap intensity or validated data-derived color). SCSS owns all declarations that consume the value. Never pass arbitrary CSS, untrusted strings, URLs or dynamic property names. Do not use this exception for static design tokens or general layout decisions.
+
+```javascript
+const progress = Math.min(1, Math.max(0, value));
+if (Number.isFinite(progress)) {
+    element.style.setProperty('--progress', String(progress));
+}
+```
+
+```scss
+.progress-bar {
+    width: calc(var(--progress, 0) * 100%);
+}
+```
 - Express dynamic visual states through CSS classes or data attributes, with the corresponding rules defined in SCSS.
 - Use centralized design tokens for colors, typography, spacing and other shared visual decisions.
 - Third-party libraries that internally generate inline styles are exempt. This does not permit first-party code to inject inline CSS through library APIs. Data-driven chart rendering and layout managed internally by visualization libraries may use their documented configuration interfaces.
@@ -1161,14 +1210,8 @@ resources/scss/
 │   ├── _badges.scss
 │   └── _charts.scss
 │
-├── modules/
-│   ├── _integrations.scss
-│   ├── _smart-home.scss
-│   └── _analytics.scss
-│
 └── themes/
-    ├── _light.scss
-    └── _dark.scss
+    └── _light.scss
 ```
 
 Only create files when there is actual styling to put in them. The structure can grow with the application.
@@ -1238,7 +1281,7 @@ The palette above is an example starting point. The final palette should be chos
 
 ### 9.4 Theme switching
 
-CSS custom properties make it possible to change themes at runtime.
+CSS custom properties make it possible to change themes at runtime. Dark is the default in `:root` in the shared tokens stylesheet; only the light override needs a separate theme stylesheet. Do not create a redundant dark theme file.
 
 Example `resources/scss/themes/_light.scss`:
 
@@ -1400,6 +1443,7 @@ All module-owned tables use a stable snake_case module prefix: `music_tracks`, `
 ### 10.1.2 Internal identifiers
 
 - Use ULID primary keys for all independently identified domain and Core entities. Use Laravel `HasUlids`, `$table->ulid('id')->primary()` and matching `foreignUlid()` columns for internal references.
+- Store and compare ULIDs in lowercase. Laravel 13 `HasUlids::newUniqueId()` already returns lowercase; normalize manually assigned and imported internal IDs as well. Test mixed-case input and reference round trips. External provider IDs retain their original semantics. See https://github.com/laravel/framework/blob/13.x/src/Illuminate/Database/Eloquent/Concerns/HasUlids.php.
 - Pure pivot tables may use composite keys; Laravel-managed infrastructure tables may retain framework defaults.
 - External identifiers are separate fields with appropriate provider/connection uniqueness constraints. Never substitute them for internal IDs.
 - Preserve ULIDs across imports, corrections, exports and restores. Do not infer event time from ULID creation time.
@@ -1452,6 +1496,20 @@ Nexus may contain sensitive personal data. Security must be part of the design, 
 - Document data export and deletion behavior.
 - Keep the application private by default; do not expose Nexus publicly without an explicit security review.
 
+### 11.1 Content Security Policy
+
+Enforce a production CSP via HTTP response headers. Starting policy for a same-origin deployment:
+
+```text
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; script-src-attr 'none'; style-src-attr 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'
+```
+
+- Do not add `unsafe-inline` or `unsafe-eval` to accommodate first-party code. Direct CSSOM custom-property updates are distinct from setting a style attribute string; verify allowed updates in browser tests.
+- Validate ECharts rendering, tooltips, theme changes and dynamic custom properties under the actual production policy. Libraries that inject style elements or attribute strings may require configuration changes; do not assume all vendor styling works.
+- Use report-only rollout to identify violations, then enforce the policy. Add narrowly scoped source exceptions only for documented requirements (e.g. external images).
+- Local Vite HMR may need a separate development-only policy for its server, WebSocket and injected styles. Never deploy that relaxed policy to production.
+- CSP supplements source linting and escaping; it does not replace them.
+
 For a personal single-user installation, still implement authorization boundaries cleanly. Single-user does not mean every route can skip access checks.
 
 ---
@@ -1491,6 +1549,7 @@ Tests are part of the architecture. A module is not complete merely because its 
 - Module boundaries remain intact.
 
 **Browser tests**
+- Use Playwright for browser tests, including production CSP and module asset initialization.
 - Critical user journeys.
 - Integration connection screens.
 - Data exploration interactions.
@@ -1519,7 +1578,7 @@ A pull request or local completion checklist should include:
 [ ] Error handling and logging are appropriate
 [ ] UI uses design tokens
 [ ] First-party code and technical documentation are in English
-[ ] No first-party inline styles, embedded style blocks or direct DOM style assignments
+[ ] No prohibited inline styles or DOM style assignments; only approved CSS custom-property updates
 [ ] Blade contains no inline JavaScript, event handlers or executable framework expressions
 [ ] External JavaScript components pass relevant behavior tests
 [ ] Accessibility basics are checked
@@ -1532,7 +1591,7 @@ Suggested tools:
 - Pest for automated tests, including mandatory architecture tests.
 - Composer audit for dependency vulnerabilities.
 - A Sass build in CI to catch invalid SCSS.
-- Add source-level lint checks for inline styling in first-party templates and JavaScript; exclude vendor and generated files.
+- Add source-level lint checks for inline styling in first-party templates and JavaScript; exclude vendor and generated files. Allow only explicit custom-property calls satisfying section 9.1.1; review value validation.
 - Add ESLint for first-party ES modules and template-aware source checks for inline scripts, event handlers, executable framework attributes and JavaScript URLs. Allow external asset references and non-executable data only; exclude vendor and generated files.
 - Test interactive components and their accessibility states; automated checks supplement manual review.
 - Review English naming and prose during code review; automated language checks are supplementary, not proof of compliance.
@@ -1659,7 +1718,8 @@ This is a technical sequence, not a commitment to build every listed domain.
 - Create the Laravel application.
 - Confirm PHP and database compatibility.
 - Configure Composer, Pint, PHPStan/Larastan and tests.
-- Configure Vite and Dart Sass.
+- Configure DDEV, Vite, Dart Sass and Playwright.
+- Establish production CSP and test it against the built assets.
 - Establish the Blade-first layout, external ES module entry point, component initialization convention and frontend lint checks.
 - Establish SCSS design tokens and theme variables.
 - Establish authentication and basic application shell.
@@ -1721,7 +1781,7 @@ Add modules based on actual personal needs and the data sources that are availab
 | Every API call happens during page load | Background synchronization and cached/read models where appropriate |
 | Raw provider payloads become domain models | Validate and normalize at the integration boundary |
 | Non-English source identifiers or technical comments | English-only first-party code and documentation |
-| Inline styles, embedded style blocks or direct DOM style assignments | SCSS classes, data attributes and design tokens |
+| Inline styles, embedded style blocks or arbitrary DOM style assignments | SCSS classes, data attributes, design tokens and approved dynamic custom properties |
 | Inline JavaScript, event handlers or executable framework attributes in Blade | Declarative hooks and external ES modules |
 | Business logic or database queries in Blade | Prepared view data and application use cases |
 | Hardcoded colors throughout SCSS | Central palette and semantic CSS custom properties |
@@ -1742,7 +1802,8 @@ A module can be considered ready for normal use when:
 - Its provider registers all contributions; enabled and disabled boot paths are tested.
 - Its public Contracts namespace, internal Ports and declared dependencies pass Pest architecture checks.
 - Installed-but-disabled migrations run on a clean database; runtime contributions remain absent.
-- Internal entity IDs use ULIDs and Eloquent models follow the persistence layout.
+- Internal entity IDs use lowercase ULIDs and Eloquent models follow the persistence layout.
+- Core imports respect public capability contracts; module assets build and production CSP tests pass where applicable.
 - Its tables use the module prefix and its cross-domain references are stable.
 - Integration streams and projection rebuild/deletion behavior are tested where applicable.
 - Its data model and migrations are reviewed.
@@ -1755,7 +1816,7 @@ A module can be considered ready for normal use when:
 - Important data retains provenance.
 - The UI uses shared SCSS design tokens.
 - All first-party code, identifiers, comments, tests and technical documentation comply with the English-only rule.
-- No first-party inline styling, embedded style blocks or direct DOM style assignments are present; applicable lint checks pass.
+- No prohibited inline styling or DOM style assignments are present; approved custom-property updates follow section 9.1.1 and lint checks pass.
 - Blade templates contain no inline JavaScript, event handlers or executable framework expressions; frontend lint checks pass.
 - Interactive behavior resides in external ES modules with relevant tests and accessible states.
 - Relevant unit, feature and integration tests pass.
@@ -1900,11 +1961,11 @@ This is a possible organization, not a requirement to create every directory imm
 
 @use "themes/light";
 
-@use "modules/smart-home";
-@use "modules/analytics";
+// Add only when the owning module and stylesheet exist:
+@use "../../app/Modules/SmartHome/resources/scss/index";
 ```
 
-Keep the entry point explicit. Add each stylesheet when it exists and is needed.
+Keep the entry point explicit. Add each stylesheet when it exists and is needed; omit the example module import until its file exists.
 
 ## Appendix C — Example application action and DTO
 
