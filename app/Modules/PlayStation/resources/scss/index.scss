@@ -122,6 +122,14 @@
     gap: var(--space-1);
 }
 
+.ps-stat__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-primary);
+    margin-bottom: var(--space-3);
+    flex-shrink: 0;
+}
+
 .ps-stat__value {
     font-size: var(--font-size-2xl);
     font-weight: 800;
