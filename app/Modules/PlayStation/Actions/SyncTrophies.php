@@ -14,13 +14,15 @@ final class SyncTrophies
 {
     public function execute(Game $game, string $npsso): int
     {
+        $client = new PsnClient($npsso);
+
         if ($game->np_communication_id === null) {
-            throw new RuntimeException('No NP Communication ID set for this game. Add it on the edit page.');
+            $npCommunicationId = $this->resolveNpCommunicationId($game, $client);
+            $game->update(['np_communication_id' => $npCommunicationId]);
+            $game->refresh();
         }
 
         $npServiceName = str_contains(strtolower((string) $game->platform), 'ps5') ? 'trophy2' : 'trophy';
-
-        $client = new PsnClient($npsso);
 
         $definitions = $client->fetchTrophyDefinitions($game->np_communication_id, $npServiceName);
         $earned = $client->fetchEarnedTrophies($game->np_communication_id, $npServiceName);
@@ -63,5 +65,40 @@ final class SyncTrophies
         }
 
         return count($definitions);
+    }
+
+    private function resolveNpCommunicationId(Game $game, PsnClient $client): string
+    {
+        $titles = $client->fetchUserTitles();
+        $gameName = $this->normalizeName($game->name);
+        $platform = strtoupper(trim((string) $game->platform));
+
+        // Prefer name + platform match to handle multi-platform releases
+        foreach ($titles as $title) {
+            if ($this->normalizeName($title['trophyTitleName'] ?? '') === $gameName
+                && strtoupper(trim($title['trophyTitlePlatform'] ?? '')) === $platform) {
+                return (string) $title['npCommunicationId'];
+            }
+        }
+
+        // Fall back to name-only match
+        foreach ($titles as $title) {
+            if ($this->normalizeName($title['trophyTitleName'] ?? '') === $gameName) {
+                return (string) $title['npCommunicationId'];
+            }
+        }
+
+        throw new RuntimeException(
+            "Could not find \"{$game->name}\" in your PSN trophy list. "
+            .'Set the NP Communication ID manually on the edit page.'
+        );
+    }
+
+    private function normalizeName(string $name): string
+    {
+        $name = preg_replace('/[\x{00AE}\x{2122}\x{00A9}]/u', '', $name) ?? $name;
+        $name = preg_replace('/\s+/', ' ', $name) ?? $name;
+
+        return strtolower(trim($name));
     }
 }

@@ -69,8 +69,8 @@
                     spellcheck="false"
                 >
                 <p class="form-hint">
-                    Required for trophy sync. Find it on
-                    <code>psnprofiles.com</code> or <code>exophase.com</code> in the game URL.
+                    Auto-detected on first trophy sync. Only set this manually if auto-detection fails.
+                    Find it on <code>psnprofiles.com</code> or <code>exophase.com</code> in the game URL.
                 </p>
                 @error('np_communication_id')
                     <p class="form-error">{{ $message }}</p>

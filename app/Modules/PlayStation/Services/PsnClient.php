@@ -47,6 +47,37 @@ final class PsnClient
     }
 
     /**
+     * Fetches all trophy-entitled titles for the authenticated user (paginated).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function fetchUserTitles(): array
+    {
+        $all = [];
+        $offset = 0;
+        $limit = 100;
+
+        do {
+            $response = Http::withToken($this->accessToken)
+                ->timeout(15)
+                ->get(self::TROPHY_V1.'/users/me/titles', [
+                    'limit' => $limit,
+                    'offset' => $offset,
+                ]);
+
+            if ($response->failed()) {
+                break;
+            }
+
+            $page = $response->json('titles', []);
+            $all = array_merge($all, $page);
+            $offset += count($page);
+        } while (count($page) === $limit);
+
+        return $all;
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function fetchTrophyDefinitions(string $npCommunicationId, string $npServiceName = 'trophy'): array

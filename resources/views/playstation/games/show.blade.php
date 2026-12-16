@@ -99,26 +99,19 @@
                     @endif
                 </div>
                 <div class="ps-trophy-header-actions">
-                    @if($game->np_communication_id)
-                        <button
-                            type="button"
-                            class="btn btn--secondary btn--sm"
-                            data-modal-trigger="trophy-sync-modal"
-                            onclick="event.stopPropagation()"
-                        >Sync</button>
-                    @endif
+                    <button
+                        type="button"
+                        class="btn btn--secondary btn--sm"
+                        data-modal-trigger="trophy-sync-modal"
+                        onclick="event.stopPropagation()"
+                    >Sync</button>
                     <svg class="card__chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                     </svg>
                 </div>
             </button>
             <div data-disclosure-content>
-                @if(! $game->np_communication_id)
-                    <p class="ps-trophy-empty">
-                        No NP Communication ID set.
-                        <a href="{{ route('playstation.games.edit', $game) }}">Edit the game</a> to add it and enable trophy sync.
-                    </p>
-                @elseif($trophies->isEmpty())
+                @if($trophies->isEmpty())
                     <p class="ps-trophy-empty">
                         No trophies synced yet.
                         <button type="button" class="ps-trophy-empty__link" data-modal-trigger="trophy-sync-modal">Sync trophies now</button>
@@ -217,45 +210,43 @@
     </div>
 
     {{-- Trophy sync modal --}}
-    @if($game->np_communication_id)
-        <div
-            class="modal-backdrop"
-            id="trophy-sync-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-hidden="true"
-            aria-labelledby="trophy-sync-modal-title"
-            data-component="modal"
-        >
-            <div class="modal">
-                <div class="modal__header">
-                    <h2 class="modal__title" id="trophy-sync-modal-title">Sync trophies</h2>
-                    <button type="button" class="modal__close" aria-label="Close" data-modal-close>&times;</button>
-                </div>
-
-                <form method="POST" action="{{ route('playstation.games.trophies.sync', $game) }}">
-                    @csrf
-                    <div class="form-group">
-                        <label class="form-label" for="trophy-npsso">NPSSO token</label>
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="trophy-npsso"
-                            name="npsso"
-                            required
-                            autocomplete="off"
-                            spellcheck="false"
-                            placeholder="Paste your NPSSO token here"
-                        >
-                        <p class="form-hint">
-                            Log in to <code>my.playstation.com</code>, then open DevTools →
-                            Application → Cookies and copy the value of <code>npsso</code>.
-                        </p>
-                    </div>
-                    <button type="submit" class="btn btn--primary btn--full">Sync trophies</button>
-                </form>
+    <div
+        class="modal-backdrop"
+        id="trophy-sync-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+        aria-labelledby="trophy-sync-modal-title"
+        data-component="modal"
+    >
+        <div class="modal">
+            <div class="modal__header">
+                <h2 class="modal__title" id="trophy-sync-modal-title">Sync trophies</h2>
+                <button type="button" class="modal__close" aria-label="Close" data-modal-close>&times;</button>
             </div>
+
+            <form method="POST" action="{{ route('playstation.games.trophies.sync', $game) }}">
+                @csrf
+                <div class="form-group">
+                    <label class="form-label" for="trophy-npsso">NPSSO token</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="trophy-npsso"
+                        name="npsso"
+                        required
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Paste your NPSSO token here"
+                    >
+                    <p class="form-hint">
+                        Log in to <code>my.playstation.com</code>, open DevTools →
+                        Application → Cookies and copy the value of <code>npsso</code>.
+                    </p>
+                </div>
+                <button type="submit" class="btn btn--primary btn--full">Sync trophies</button>
+            </form>
         </div>
-    @endif
+    </div>
 
 </x-layouts.app>
