@@ -51,62 +51,75 @@
         </div>
     </div>
 
-    @if($game->costs->isNotEmpty())
-        <div class="card">
-            <div class="card__header">
-                <h2 class="card__title">Extra costs</h2>
-            </div>
-            <ul class="ps-cost-list">
-                @foreach($game->costs as $cost)
-                    <li class="ps-cost-list__item">
-                        <span class="ps-cost-list__label">{{ $cost->label }}</span>
-                        <span class="ps-cost-list__price">{{ $cost->formattedPrice() }}</span>
-                    </li>
-                @endforeach
-                <li class="ps-cost-list__item ps-cost-list__item--total">
-                    <span class="ps-cost-list__label">Total</span>
-                    <span class="ps-cost-list__price">{{ $game->totalPrice($game->costs) }}</span>
-                </li>
-            </ul>
-        </div>
-    @endif
+    <div class="ps-show-cards">
 
-    <div class="card">
-        <div class="card__header">
-            <div>
-                <h2 class="card__title">Sessions</h2>
-                <p class="card__subtitle">{{ $sessions->total() }} total</p>
-            </div>
-        </div>
-
-        @if($sessions->isEmpty())
-            <p>No sessions recorded for this game.</p>
-        @else
-            <table class="ps-sessions-table">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Start</th>
-                        <th>End</th>
-                        <th>Duration</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($sessions as $session)
-                        <tr>
-                            <td>{{ $session->started_at->format('d M Y') }}</td>
-                            <td>{{ $session->started_at->format('H:i') }}</td>
-                            <td>{{ $session->ended_at->format('H:i') }}</td>
-                            <td>{{ $session->formattedDuration() }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-
-            <div class="ps-pagination">
-                {{ $sessions->links() }}
+        @if($game->costs->isNotEmpty())
+            <div class="card" data-component="disclosure">
+                <button type="button" class="card__header card__header--trigger" data-disclosure-trigger aria-expanded="true">
+                    <h2 class="card__title">Extra costs</h2>
+                    <svg class="card__chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </button>
+                <div data-disclosure-content>
+                    <ul class="ps-cost-list">
+                        @foreach($game->costs as $cost)
+                            <li class="ps-cost-list__item">
+                                <span class="ps-cost-list__label">{{ $cost->label }}</span>
+                                <span class="ps-cost-list__price">{{ $cost->formattedPrice() }}</span>
+                            </li>
+                        @endforeach
+                        <li class="ps-cost-list__item ps-cost-list__item--total">
+                            <span class="ps-cost-list__label">Total</span>
+                            <span class="ps-cost-list__price">{{ $game->totalPrice($game->costs) }}</span>
+                        </li>
+                    </ul>
+                </div>
             </div>
         @endif
+
+        <div class="card" data-component="disclosure">
+            <button type="button" class="card__header card__header--trigger" data-disclosure-trigger aria-expanded="true">
+                <div>
+                    <h2 class="card__title">Sessions</h2>
+                    <p class="card__subtitle">{{ $sessions->total() }} total</p>
+                </div>
+                <svg class="card__chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+            </button>
+            <div data-disclosure-content>
+                @if($sessions->isEmpty())
+                    <p>No sessions recorded for this game.</p>
+                @else
+                    <table class="ps-sessions-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($sessions as $session)
+                                <tr>
+                                    <td>{{ $session->started_at->format('d M Y') }}</td>
+                                    <td>{{ $session->started_at->format('H:i') }}</td>
+                                    <td>{{ $session->ended_at->format('H:i') }}</td>
+                                    <td>{{ $session->formattedDuration() }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+
+                    <div class="ps-pagination">
+                        {{ $sessions->links() }}
+                    </div>
+                @endif
+            </div>
+        </div>
+
     </div>
 
 </x-layouts.app>

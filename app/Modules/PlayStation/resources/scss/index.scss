@@ -282,6 +282,12 @@
     color: var(--color-text-primary);
 }
 
+.ps-show-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
 .ps-show-actions {
     display: flex;
     gap: var(--space-2);
