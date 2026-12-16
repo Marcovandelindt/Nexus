@@ -32,7 +32,7 @@
                     accept="image/*"
                     required
                 >
-                <p class="form-hint">JPG, PNG or WebP · max 2 MB</p>
+                <p class="form-hint">JPG, PNG or WebP · max 10 MB</p>
                 @error('cover')
                     <p class="form-error">{{ $message }}</p>
                 @enderror

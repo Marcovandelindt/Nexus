@@ -1,0 +1,72 @@
+@use "../abstracts" as *;
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-wrap: wrap;
+}
+
+.pagination__info {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-right: auto;
+}
+
+.pagination__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+
+    svg {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+    }
+
+    &:hover {
+        color: var(--color-text-primary);
+        border-color: var(--color-border-strong);
+        background-color: var(--color-surface);
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+    }
+}
+
+.pagination__btn--active {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background-color: rgb(99 102 241 / 0.08);
+    cursor: default;
+    pointer-events: none;
+}
+
+.pagination__btn--disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.pagination__ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
