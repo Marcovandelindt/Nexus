@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Modules\PlayStation\Providers\PlayStationServiceProvider;
 
 return [
     // Register modules here. Each entry requires:
@@ -15,4 +16,11 @@ return [
     //     'enabled'    => env('MODULE_SMART_HOME_ENABLED', true),
     //     'depends_on' => [],
     // ],
+
+    'playstation' => [
+        'provider' => PlayStationServiceProvider::class,
+        'installed' => true,
+        'enabled' => env('MODULE_PLAYSTATION_ENABLED', true),
+        'depends_on' => [],
+    ],
 ];

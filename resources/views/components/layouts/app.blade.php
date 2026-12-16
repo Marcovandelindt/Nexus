@@ -34,6 +34,17 @@
             </a>
         </div>
 
+        @if(Route::has('playstation.games.index'))
+        <div class="sidebar__nav-group">
+            <div class="sidebar__nav-label">Modules</div>
+            <a href="{{ route('playstation.games.index') }}"
+               class="sidebar__nav-item"
+               @if(request()->routeIs('playstation.*')) aria-current="page" @endif>
+                PlayStation
+            </a>
+        </div>
+        @endif
+
         @stack('nav-items')
     </nav>
 

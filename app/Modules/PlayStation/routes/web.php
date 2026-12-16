@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\PlayStation\Controllers\GameController;
+use App\Modules\PlayStation\Controllers\SyncController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth')->prefix('playstation')->name('playstation.')->group(function () {
+    Route::post('/sync', [SyncController::class, 'store'])->name('sync');
+    Route::get('/', [GameController::class, 'index'])->name('games.index');
+    Route::get('/{game}', [GameController::class, 'show'])->name('games.show');
+});
