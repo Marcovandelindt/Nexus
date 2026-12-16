@@ -15,7 +15,7 @@ final class TrophySyncController extends Controller
 {
     public function store(SyncTrophiesRequest $request, Game $game, SyncTrophies $action): RedirectResponse
     {
-        $npsso = $request->validated()['npsso'] ?: config('services.psn.npsso');
+        $npsso = ($request->validated()['npsso'] ?? null) ?: config('services.psn.npsso');
 
         if (empty($npsso)) {
             return redirect()
