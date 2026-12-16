@@ -14,7 +14,8 @@ final class GameController extends Controller
     {
         $games = Game::withCount('sessions')
             ->withSum('sessions', 'duration_seconds')
-            ->orderBy('name')
+            ->withMax('sessions', 'started_at')
+            ->orderByDesc('sessions_max_started_at')
             ->get();
 
         return view('playstation.games.index', compact('games'));
