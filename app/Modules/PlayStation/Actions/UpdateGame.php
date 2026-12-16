@@ -10,11 +10,12 @@ use Illuminate\Support\Facades\Storage;
 
 final class UpdateGame
 {
-    public function execute(Game $game, ?UploadedFile $cover, ?string $price, ?string $npCommunicationId): void
+    public function execute(Game $game, ?UploadedFile $cover, ?string $price, ?string $npCommunicationId, bool $isHidden = false): void
     {
         $data = [
             'price' => $price !== '' ? $price : null,
             'np_communication_id' => $npCommunicationId !== '' ? $npCommunicationId : null,
+            'is_hidden' => $isHidden,
         ];
 
         if ($cover !== null) {

@@ -77,6 +77,18 @@
                 @enderror
             </div>
 
+            <div class="form-group">
+                <label class="form-label--checkbox">
+                    <input
+                        type="checkbox"
+                        name="is_hidden"
+                        value="1"
+                        {{ old('is_hidden', $game->is_hidden) ? 'checked' : '' }}
+                    >
+                    Hide from overview
+                </label>
+            </div>
+
             <button type="submit" class="btn btn--primary">Save</button>
         </form>
     </div>

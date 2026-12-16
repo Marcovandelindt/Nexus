@@ -21,11 +21,13 @@ final class Game extends Model
         'cover_path',
         'np_communication_id',
         'price',
+        'is_hidden',
     ];
 
     /** @var array<string, string> */
     protected $casts = [
         'price' => 'decimal:2',
+        'is_hidden' => 'boolean',
     ];
 
     /** @return HasMany<Session, $this> */

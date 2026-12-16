@@ -20,6 +20,7 @@ final class UpdateGameRequest extends FormRequest
             'cover' => ['nullable', 'image', 'max:10240'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
             'np_communication_id' => ['nullable', 'string', 'max:30', 'regex:/^NPWR[0-9A-Z_]+$/i'],
+            'is_hidden' => ['boolean'],
         ];
     }
 }
