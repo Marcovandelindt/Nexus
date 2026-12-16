@@ -15,7 +15,14 @@ final class PsnClient
 
     private const TROPHY_V1 = 'https://m.np.playstation.com/api/trophy/v1';
 
-    private const TROPHY_V2 = 'https://m.np.playstation.com/api/trophy/v2';
+    private const TROPHY_USER_AGENT = 'PlayStation/23.4.0 CFNetwork/1410.0.3 Darwin/22.6.0';
+
+    /** @var array<string, string> */
+    private const TROPHY_HEADERS = [
+        'Accept' => 'application/json',
+        'Accept-Language' => 'en-US',
+        'User-Agent' => self::TROPHY_USER_AGENT,
+    ];
 
     private string $accessToken;
 
@@ -101,8 +108,9 @@ final class PsnClient
 
         do {
             $response = Http::withToken($this->accessToken)
+                ->withHeaders(self::TROPHY_HEADERS)
                 ->timeout(15)
-                ->get(self::TROPHY_V1.'/users/me/titles', [
+                ->get(self::TROPHY_V1.'/users/me/trophyTitles', [
                     'limit' => $limit,
                     'offset' => $offset,
                 ]);
@@ -111,7 +119,7 @@ final class PsnClient
                 break;
             }
 
-            $page = $response->json('titles', []);
+            $page = $response->json('trophyTitles', []);
             $all = array_merge($all, $page);
             $offset += count($page);
         } while (count($page) === $limit);
@@ -127,6 +135,7 @@ final class PsnClient
         $url = sprintf('%s/npCommunicationIds/%s/trophyGroups/all/trophies', self::TROPHY_V1, $npCommunicationId);
 
         $response = Http::withToken($this->accessToken)
+            ->withHeaders(self::TROPHY_HEADERS)
             ->timeout(15)
             ->get($url, ['npServiceName' => $npServiceName]);
 
@@ -142,9 +151,10 @@ final class PsnClient
      */
     public function fetchEarnedTrophies(string $npCommunicationId, string $npServiceName = 'trophy'): array
     {
-        $url = sprintf('%s/users/me/npCommunicationIds/%s/trophyGroups/all/trophies', self::TROPHY_V2, $npCommunicationId);
+        $url = sprintf('%s/users/me/npCommunicationIds/%s/trophyGroups/all/trophies', self::TROPHY_V1, $npCommunicationId);
 
         $response = Http::withToken($this->accessToken)
+            ->withHeaders(self::TROPHY_HEADERS)
             ->timeout(15)
             ->get($url, ['npServiceName' => $npServiceName]);
 
