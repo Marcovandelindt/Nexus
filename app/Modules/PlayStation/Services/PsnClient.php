@@ -13,12 +13,6 @@ final class PsnClient
 
     private const TOKEN_URL = 'https://ca.account.sony.com/api/authz/v3/oauth/token';
 
-    private const CLIENT_ID = '09515159-7237-4370-9b40-3806e67c0891';
-
-    private const CLIENT_SECRET = 'UCybuzM2eJMtjjm2';
-
-    private const REDIRECT_URI = 'com.scee.psxandroid.sceesso://redirect';
-
     private const TROPHY_V1 = 'https://m.np.playstation.com/api/trophy/v1';
 
     private const TROPHY_V2 = 'https://m.np.playstation.com/api/trophy/v2';
@@ -32,14 +26,22 @@ final class PsnClient
 
     private function exchangeNpsso(string $npsso): string
     {
+        $clientId = (string) config('services.psn.client_id');
+        $clientSecret = (string) config('services.psn.client_secret');
+        $redirectUri = (string) config('services.psn.redirect_uri');
+
         // Step 1: exchange NPSSO cookie for a one-time authorization code.
-        $authorizeResponse = Http::withHeaders(['Cookie' => "npsso={$npsso}"])
+        $authorizeResponse = Http::withHeaders([
+            'Cookie' => 'npsso='.trim($npsso),
+            'User-Agent' => 'com.sony.snei.np.android.sso.share.oauth.versa.USER_AGENT',
+            'Accept-Language' => 'en-US,en;q=0.9',
+        ])
             ->withoutRedirecting()
             ->timeout(15)
             ->get(self::AUTHORIZE_URL, [
                 'access_type' => 'offline',
-                'client_id' => self::CLIENT_ID,
-                'redirect_uri' => self::REDIRECT_URI,
+                'client_id' => $clientId,
+                'redirect_uri' => $redirectUri,
                 'response_type' => 'code',
                 'scope' => 'psn:mobile.v2.core psn:clientapp',
             ]);
@@ -47,17 +49,22 @@ final class PsnClient
         $location = $authorizeResponse->header('Location') ?: '';
 
         if (! preg_match('/[?&]code=([^&]+)/', $location, $m)) {
-            throw new RuntimeException('Failed to get PSN authorization code. The NPSSO token may be invalid or expired.');
+            throw new RuntimeException(
+                'Failed to get PSN authorization code. '
+                .'Status: '.$authorizeResponse->status().'. '
+                .'Location: '.($location ?: '(none)').'. '
+                .'Body: '.substr($authorizeResponse->body(), 0, 300)
+            );
         }
 
         // Step 2: exchange the authorization code for an access token.
-        $tokenResponse = Http::withBasicAuth(self::CLIENT_ID, self::CLIENT_SECRET)
+        $tokenResponse = Http::withBasicAuth($clientId, $clientSecret)
             ->asForm()
             ->timeout(15)
             ->post(self::TOKEN_URL, [
                 'grant_type' => 'authorization_code',
                 'code' => $m[1],
-                'redirect_uri' => self::REDIRECT_URI,
+                'redirect_uri' => $redirectUri,
             ]);
 
         $token = $tokenResponse->json('access_token');
