@@ -14,6 +14,15 @@
         </div>
     @endif
 
+    <div class="ps-games-header">
+        <p class="ps-games-header__count">
+            {{ $games->count() }} {{ Str::plural('game', $games->count()) }}
+        </p>
+        <button type="button" class="btn btn--primary" data-modal-trigger="sync-modal">
+            Sync sessions
+        </button>
+    </div>
+
     <div class="ps-stats">
         <div class="ps-stat">
             <span class="ps-stat__value">{{ App\Modules\PlayStation\Models\Game::formatSeconds((int) $stats['total_seconds']) }}</span>
@@ -27,15 +36,6 @@
             <span class="ps-stat__value">{{ number_format($stats['session_count']) }}</span>
             <span class="ps-stat__label">Sessions</span>
         </div>
-    </div>
-
-    <div class="ps-games-header">
-        <p class="ps-games-header__count">
-            {{ $games->count() }} {{ Str::plural('game', $games->count()) }}
-        </p>
-        <button type="button" class="btn btn--primary" data-modal-trigger="sync-modal">
-            Sync sessions
-        </button>
     </div>
 
     @if($games->isEmpty())
