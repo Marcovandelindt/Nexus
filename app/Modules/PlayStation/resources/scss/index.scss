@@ -102,6 +102,13 @@
     color: var(--color-danger);
 }
 
+// ── Monthly playtime chart ────────────────────────────────────────────────
+
+.ps-chart-wrapper {
+    position: relative;
+    height: 320px;
+}
+
 // ── Stats row ─────────────────────────────────────────────────────────────
 
 .ps-stats {
@@ -482,8 +489,8 @@
 
 .ps-trophy-list {
     list-style: none;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: var(--space-2);
 }
 
