@@ -31,11 +31,18 @@
         <div class="ps-games-grid">
             @foreach($games as $game)
                 <a href="{{ route('playstation.games.show', $game) }}" class="ps-game-card">
-                    <div class="ps-game-card__platform">{{ $game->platform }}</div>
-                    <div class="ps-game-card__name">{{ $game->name }}</div>
-                    <div class="ps-game-card__meta">
-                        <span>{{ $game->sessions_count }} {{ Str::plural('session', $game->sessions_count) }}</span>
-                        <span>{{ $game->formattedTotalPlay() }}</span>
+                    @if($game->coverUrl())
+                        <div class="ps-game-card__cover">
+                            <img src="{{ $game->coverUrl() }}" alt="{{ $game->name }}">
+                        </div>
+                    @endif
+                    <div class="ps-game-card__body">
+                        <div class="ps-game-card__platform">{{ $game->platform }}</div>
+                        <div class="ps-game-card__name">{{ $game->name }}</div>
+                        <div class="ps-game-card__meta">
+                            <span>{{ $game->sessions_count }} {{ Str::plural('session', $game->sessions_count) }}</span>
+                            <span>{{ $game->formattedTotalPlay() }}</span>
+                        </div>
                     </div>
                 </a>
             @endforeach

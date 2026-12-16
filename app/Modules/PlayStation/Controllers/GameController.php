@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\PlayStation\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\PlayStation\Actions\UpdateGame;
 use App\Modules\PlayStation\Models\Game;
+use App\Modules\PlayStation\Requests\UpdateGameRequest;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 final class GameController extends Controller
 {
@@ -19,6 +22,18 @@ final class GameController extends Controller
             ->get();
 
         return view('playstation.games.index', compact('games'));
+    }
+
+    public function edit(Game $game): View
+    {
+        return view('playstation.games.edit', compact('game'));
+    }
+
+    public function update(UpdateGameRequest $request, Game $game, UpdateGame $action): RedirectResponse
+    {
+        $action->execute($game, $request->file('cover'));
+
+        return redirect()->route('playstation.games.show', $game);
     }
 
     public function show(Game $game): View

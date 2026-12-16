@@ -6,6 +6,7 @@ namespace App\Modules\PlayStation\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 final class Game extends Model
 {
@@ -16,12 +17,20 @@ final class Game extends Model
         'external_id',
         'name',
         'platform',
+        'cover_path',
     ];
 
     /** @return HasMany<Session, $this> */
     public function sessions(): HasMany
     {
         return $this->hasMany(Session::class, 'game_id');
+    }
+
+    public function coverUrl(): ?string
+    {
+        return $this->cover_path !== null
+            ? Storage::url($this->cover_path)
+            : null;
     }
 
     public function formattedTotalPlay(): string

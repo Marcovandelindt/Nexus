@@ -1,12 +1,21 @@
 <x-layouts.app :title="$game->name" :subtitle="$subtitle">
 
+    @if($game->coverUrl())
+        <div class="ps-game-hero">
+            <img src="{{ $game->coverUrl() }}" alt="{{ $game->name }} cover">
+        </div>
+    @endif
+
     <div class="card">
         <div class="card__header">
             <div>
                 <h2 class="card__title">Sessions</h2>
                 <p class="card__subtitle">{{ $sessions->total() }} total</p>
             </div>
-            <a href="{{ route('playstation.games.index') }}" class="btn btn--secondary btn--sm">← Back</a>
+            <div class="ps-show-actions">
+                <a href="{{ route('playstation.games.edit', $game) }}" class="btn btn--secondary btn--sm">Edit</a>
+                <a href="{{ route('playstation.games.index') }}" class="btn btn--secondary btn--sm">← Back</a>
+            </div>
         </div>
 
         @if($sessions->isEmpty())
