@@ -50,8 +50,10 @@ final class GameController extends Controller
             ->paginate(25);
 
         $totalSeconds = (int) $game->sessions()->sum('duration_seconds');
-        $subtitle = $game->platform.' · '.$sessions->total().' '.str()->plural('session', $sessions->total()).' · '.Game::formatSeconds($totalSeconds);
+        $sessionCount = $sessions->total();
+        $avgSeconds = $sessionCount > 0 ? intdiv($totalSeconds, $sessionCount) : 0;
+        $subtitle = $game->platform.' · '.$sessionCount.' '.str()->plural('session', $sessionCount).' · '.Game::formatSeconds($totalSeconds);
 
-        return view('playstation.games.show', compact('game', 'sessions', 'subtitle'));
+        return view('playstation.games.show', compact('game', 'sessions', 'subtitle', 'totalSeconds', 'sessionCount', 'avgSeconds'));
     }
 }
