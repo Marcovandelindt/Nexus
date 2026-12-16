@@ -442,15 +442,9 @@
     color: var(--color-text-muted);
     padding: var(--space-2) 0;
 
-    a,
-    .ps-trophy-empty__link {
+    a {
         color: var(--color-primary);
         text-decoration: underline;
-        background: none;
-        border: none;
-        padding: 0;
-        cursor: pointer;
-        font-size: inherit;
     }
 }
 

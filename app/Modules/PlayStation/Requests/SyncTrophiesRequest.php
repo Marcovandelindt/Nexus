@@ -17,7 +17,7 @@ final class SyncTrophiesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'npsso' => ['required', 'string', 'min:10'],
+            'npsso' => ['nullable', 'string', 'min:10'],
         ];
     }
 }

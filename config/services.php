@@ -37,4 +37,8 @@ return [
         ],
     ],
 
+    'psn' => [
+        'npsso' => env('PSN_NPSSO'),
+    ],
+
 ];
