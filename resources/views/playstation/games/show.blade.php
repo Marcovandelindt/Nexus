@@ -11,6 +11,10 @@
         </div>
     @endif
 
+    @if($game->formattedPrice())
+        <p class="ps-game-price">{{ $game->formattedPrice() }}</p>
+    @endif
+
     <div class="ps-stats ps-stats--4">
         <div class="ps-stat">
             <svg class="ps-stat__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">

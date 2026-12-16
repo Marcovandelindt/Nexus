@@ -17,7 +17,8 @@ final class UpdateGameRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'cover' => ['required', 'image', 'max:10240'],
+            'cover' => ['nullable', 'image', 'max:10240'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
         ];
     }
 }

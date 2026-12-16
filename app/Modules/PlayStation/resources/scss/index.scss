@@ -260,6 +260,14 @@
     }
 }
 
+.ps-game-price {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    letter-spacing: -0.01em;
+    margin-bottom: var(--space-6);
+}
+
 .ps-show-actions {
     display: flex;
     gap: var(--space-2);

@@ -10,14 +10,18 @@ use Illuminate\Support\Facades\Storage;
 
 final class UpdateGame
 {
-    public function execute(Game $game, UploadedFile $cover): void
+    public function execute(Game $game, ?UploadedFile $cover, ?string $price): void
     {
-        if ($game->cover_path !== null) {
-            Storage::disk('public')->delete($game->cover_path);
+        $data = ['price' => $price !== '' ? $price : null];
+
+        if ($cover !== null) {
+            if ($game->cover_path !== null) {
+                Storage::disk('public')->delete($game->cover_path);
+            }
+
+            $data['cover_path'] = $cover->store('playstation/covers', 'public');
         }
 
-        $path = $cover->store('playstation/covers', 'public');
-
-        $game->update(['cover_path' => $path]);
+        $game->update($data);
     }
 }

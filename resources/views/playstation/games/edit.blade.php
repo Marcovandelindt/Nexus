@@ -38,6 +38,24 @@
                 @enderror
             </div>
 
+            <div class="form-group">
+                <label class="form-label" for="price">Price (€)</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="price"
+                    name="price"
+                    step="0.01"
+                    min="0"
+                    max="9999.99"
+                    value="{{ old('price', $game->price) }}"
+                    placeholder="e.g. 69.99"
+                >
+                @error('price')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+
             <button type="submit" class="btn btn--primary">Save</button>
         </form>
     </div>

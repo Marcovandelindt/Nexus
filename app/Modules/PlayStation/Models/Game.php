@@ -18,6 +18,12 @@ final class Game extends Model
         'name',
         'platform',
         'cover_path',
+        'price',
+    ];
+
+    /** @var array<string, string> */
+    protected $casts = [
+        'price' => 'decimal:2',
     ];
 
     /** @return HasMany<Session, $this> */
@@ -30,6 +36,13 @@ final class Game extends Model
     {
         return $this->cover_path !== null
             ? Storage::url($this->cover_path)
+            : null;
+    }
+
+    public function formattedPrice(): ?string
+    {
+        return $this->price !== null
+            ? '€ ' . number_format((float) $this->price, 2, ',', '.')
             : null;
     }
 
