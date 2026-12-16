@@ -14,6 +14,10 @@
     <div class="ps-game-price">
         <span class="ps-game-price__label">Price</span>
         <span class="ps-game-price__value">{{ $game->formattedPrice() ?? '—' }}</span>
+        @if($game->costs->isNotEmpty())
+            <span class="ps-game-price__label">Total</span>
+            <span class="ps-game-price__value">{{ $game->totalPrice($game->costs) }}</span>
+        @endif
     </div>
 
     <div class="ps-stats ps-stats--4">
@@ -46,6 +50,26 @@
             <span class="ps-stat__label">Trophies</span>
         </div>
     </div>
+
+    @if($game->costs->isNotEmpty())
+        <div class="card">
+            <div class="card__header">
+                <h2 class="card__title">Extra costs</h2>
+            </div>
+            <ul class="ps-cost-list">
+                @foreach($game->costs as $cost)
+                    <li class="ps-cost-list__item">
+                        <span class="ps-cost-list__label">{{ $cost->label }}</span>
+                        <span class="ps-cost-list__price">{{ $cost->formattedPrice() }}</span>
+                    </li>
+                @endforeach
+                <li class="ps-cost-list__item ps-cost-list__item--total">
+                    <span class="ps-cost-list__label">Total</span>
+                    <span class="ps-cost-list__price">{{ $game->totalPrice($game->costs) }}</span>
+                </li>
+            </ul>
+        </div>
+    @endif
 
     <div class="card">
         <div class="card__header">

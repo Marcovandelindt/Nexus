@@ -33,6 +33,8 @@ final class GameController extends Controller
 
     public function edit(Game $game): View
     {
+        $game->load('costs');
+
         return view('playstation.games.edit', compact('game'));
     }
 
@@ -49,6 +51,7 @@ final class GameController extends Controller
             ->orderByDesc('started_at')
             ->paginate(25);
 
+        $game->load('costs');
         $totalSeconds = (int) $game->sessions()->sum('duration_seconds');
         $sessionCount = $sessions->total();
         $avgSeconds = $sessionCount > 0 ? intdiv($totalSeconds, $sessionCount) : 0;

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\PlayStation\Controllers\GameController;
+use App\Modules\PlayStation\Controllers\GameCostController;
 use App\Modules\PlayStation\Controllers\SyncController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,5 +12,7 @@ Route::middleware(['web', 'auth'])->prefix('playstation')->name('playstation.')-
     Route::get('/', [GameController::class, 'index'])->name('games.index');
     Route::get('/{game}/edit', [GameController::class, 'edit'])->name('games.edit');
     Route::patch('/{game}', [GameController::class, 'update'])->name('games.update');
+    Route::post('/{game}/costs', [GameCostController::class, 'store'])->name('games.costs.store');
+    Route::delete('/{game}/costs/{cost}', [GameCostController::class, 'destroy'])->name('games.costs.destroy');
     Route::get('/{game}', [GameController::class, 'show'])->name('games.show');
 });

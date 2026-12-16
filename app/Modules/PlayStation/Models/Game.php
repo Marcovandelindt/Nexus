@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\PlayStation\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
@@ -30,6 +31,24 @@ final class Game extends Model
     public function sessions(): HasMany
     {
         return $this->hasMany(Session::class, 'game_id');
+    }
+
+    /** @return HasMany<GameCost, $this> */
+    public function costs(): HasMany
+    {
+        return $this->hasMany(GameCost::class, 'game_id');
+    }
+
+    /** @param Collection<int, GameCost> $costs */
+    public function totalPrice(Collection $costs): ?string
+    {
+        if ($this->price === null && $costs->isEmpty()) {
+            return null;
+        }
+
+        $total = (float) ($this->price ?? 0) + $costs->sum('price');
+
+        return '€ ' . number_format($total, 2, ',', '.');
     }
 
     public function coverUrl(): ?string

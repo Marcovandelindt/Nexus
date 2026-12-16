@@ -59,4 +59,67 @@
         </form>
     </div>
 
+    <div class="card">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title">Extra costs</h2>
+                <p class="card__subtitle">DLC, season passes, expansions, etc.</p>
+            </div>
+        </div>
+
+        @if($game->costs->isNotEmpty())
+            <ul class="ps-cost-list">
+                @foreach($game->costs as $cost)
+                    <li class="ps-cost-list__item">
+                        <span class="ps-cost-list__label">{{ $cost->label }}</span>
+                        <span class="ps-cost-list__price">{{ $cost->formattedPrice() }}</span>
+                        <form method="POST" action="{{ route('playstation.games.costs.destroy', [$game, $cost]) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn--danger btn--sm">Remove</button>
+                        </form>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+
+        <form method="POST" action="{{ route('playstation.games.costs.store', $game) }}" class="ps-cost-form">
+            @csrf
+            <div class="form-group">
+                <label class="form-label" for="cost-label">Label</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="cost-label"
+                    name="label"
+                    value="{{ old('label') }}"
+                    placeholder="e.g. Season Pass"
+                    required
+                >
+                @error('label')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="cost-price">Price (€)</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="cost-price"
+                    name="price"
+                    step="0.01"
+                    min="0"
+                    max="9999.99"
+                    value="{{ old('price') }}"
+                    placeholder="e.g. 19.99"
+                    required
+                >
+                @error('price')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+            <button type="submit" class="btn btn--secondary">Add cost</button>
+        </form>
+    </div>
+
 </x-layouts.app>
