@@ -31,40 +31,52 @@ final class PsnClient
         $redirectUri = (string) config('services.psn.redirect_uri');
 
         // Step 1: exchange NPSSO cookie for a one-time authorization code.
-        $authorizeResponse = Http::withHeaders([
-            'Cookie' => 'npsso='.trim($npsso),
-            'User-Agent' => 'com.sony.snei.np.android.sso.share.oauth.versa.USER_AGENT',
-            'Accept-Language' => 'en-US,en;q=0.9',
-        ])
-            ->withoutRedirecting()
+        // RFC 3986 encoding (%20 for spaces) and manual URL construction prevent
+        // Guzzle from re-encoding the query string, which breaks Sony's comparison.
+        $queryString = http_build_query([
+            'access_type' => 'offline',
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUri,
+            'response_type' => 'code',
+            'scope' => 'psn:mobile.v2.core psn:clientapp',
+        ], '', '&', PHP_QUERY_RFC3986);
+
+        $authorizeResponse = Http::withoutRedirecting()
+            ->withHeaders([
+                'Cookie' => 'npsso='.trim($npsso),
+                'User-Agent' => 'com.scee.psxandroid.scearp/1.0',
+                'Accept' => 'application/json',
+            ])
             ->timeout(15)
-            ->get(self::AUTHORIZE_URL, [
-                'access_type' => 'offline',
-                'client_id' => $clientId,
-                'redirect_uri' => $redirectUri,
-                'response_type' => 'code',
-                'scope' => 'psn:mobile.v2.core psn:clientapp',
-            ]);
+            ->get(self::AUTHORIZE_URL.'?'.$queryString);
 
         $location = $authorizeResponse->header('Location') ?: '';
 
-        if (! preg_match('/[?&]code=([^&]+)/', $location, $m)) {
+        if (! $location || ! str_contains($location, 'code=')) {
             throw new RuntimeException(
                 'Failed to get PSN authorization code. '
                 .'Status: '.$authorizeResponse->status().'. '
-                .'Location: '.($location ?: '(none)').'. '
                 .'Body: '.substr($authorizeResponse->body(), 0, 300)
             );
         }
 
-        // Step 2: exchange the authorization code for an access token.
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $params);
+        $code = $params['code'] ?? null;
+
+        if (! is_string($code) || $code === '') {
+            throw new RuntimeException('PSN authorization code not found in redirect URI.');
+        }
+
+        // Step 2: exchange code for access token.
         $tokenResponse = Http::withBasicAuth($clientId, $clientSecret)
+            ->withHeaders(['User-Agent' => 'com.scee.psxandroid.scearp/1.0'])
             ->asForm()
             ->timeout(15)
             ->post(self::TOKEN_URL, [
+                'code' => $code,
                 'grant_type' => 'authorization_code',
-                'code' => $m[1],
                 'redirect_uri' => $redirectUri,
+                'token_format' => 'jwt',
             ]);
 
         $token = $tokenResponse->json('access_token');

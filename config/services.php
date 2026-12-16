@@ -40,8 +40,8 @@ return [
     'psn' => [
         'npsso' => env('PSN_NPSSO'),
         'client_id' => env('PSN_CLIENT_ID', '09515159-7237-4370-9b40-3806e67c0891'),
-        'client_secret' => env('PSN_CLIENT_SECRET', 'UCybuzM2eJMtjjm2'),
-        'redirect_uri' => env('PSN_REDIRECT_URI', 'com.scee.psxandroid.sceesso://redirect'),
+        'client_secret' => env('PSN_CLIENT_SECRET', 'ucPjka5tntB2KqsP'),
+        'redirect_uri' => env('PSN_REDIRECT_URI', 'com.scee.psxandroid.scecompcall://redirect'),
     ],
 
 ];
