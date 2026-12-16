@@ -437,12 +437,6 @@
 
 // ── Trophies ──────────────────────────────────────────────────────────────
 
-.ps-trophy-header-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-}
-
 .ps-trophy-empty {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);

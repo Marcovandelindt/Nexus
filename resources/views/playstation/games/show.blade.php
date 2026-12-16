@@ -91,25 +91,20 @@
         @endif
 
         <div class="card" data-component="disclosure">
-            <button type="button" class="card__header card__header--trigger" data-disclosure-trigger aria-expanded="false">
-                <div>
-                    <h2 class="card__title">Trophies</h2>
-                    @if($totalTrophies > 0)
-                        <p class="card__subtitle">{{ $earnedCount }} / {{ $totalTrophies }} earned</p>
-                    @endif
-                </div>
-                <div class="ps-trophy-header-actions">
-                    <button
-                        type="button"
-                        class="btn btn--secondary btn--sm"
-                        data-modal-trigger="trophy-sync-modal"
-                        onclick="event.stopPropagation()"
-                    >Sync</button>
+            <div class="card__header">
+                <button type="button" class="card__header-toggle" data-disclosure-trigger aria-expanded="false">
+                    <div>
+                        <h2 class="card__title">Trophies</h2>
+                        @if($totalTrophies > 0)
+                            <p class="card__subtitle">{{ $earnedCount }} / {{ $totalTrophies }} earned</p>
+                        @endif
+                    </div>
                     <svg class="card__chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                     </svg>
-                </div>
-            </button>
+                </button>
+                <button type="button" class="btn btn--secondary btn--sm" data-modal-trigger="trophy-sync-modal">Sync</button>
+            </div>
             <div data-disclosure-content>
                 @if($trophies->isEmpty())
                     <p class="ps-trophy-empty">
