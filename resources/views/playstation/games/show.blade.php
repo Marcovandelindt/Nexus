@@ -92,7 +92,7 @@
 
         <div class="card" data-component="disclosure">
             <div class="card__header">
-                <button type="button" class="card__header-toggle" data-disclosure-trigger aria-expanded="false">
+                <button type="button" class="card__header-toggle" data-disclosure-trigger aria-expanded="true">
                     <div>
                         <h2 class="card__title">Trophies</h2>
                         @if($totalTrophies > 0)
