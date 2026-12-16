@@ -11,9 +11,10 @@
         </div>
     @endif
 
-    @if($game->formattedPrice())
-        <p class="ps-game-price">{{ $game->formattedPrice() }}</p>
-    @endif
+    <div class="ps-game-price">
+        <span class="ps-game-price__label">Price</span>
+        <span class="ps-game-price__value">{{ $game->formattedPrice() ?? '—' }}</span>
+    </div>
 
     <div class="ps-stats ps-stats--4">
         <div class="ps-stat">
