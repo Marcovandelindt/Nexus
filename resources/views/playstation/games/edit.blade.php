@@ -30,7 +30,6 @@
                     id="cover"
                     name="cover"
                     accept="image/*"
-                    required
                 >
                 <p class="form-hint">JPG, PNG or WebP · max 10 MB</p>
                 @error('cover')
