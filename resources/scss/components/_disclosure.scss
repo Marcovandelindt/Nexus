@@ -1,0 +1,16 @@
+@use "../abstracts" as *;
+
+[data-disclosure-content] {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--transition-base);
+
+    &.is-collapsed {
+        grid-template-rows: 0fr;
+    }
+
+    > div {
+        overflow: hidden;
+        min-height: 0;
+    }
+}
