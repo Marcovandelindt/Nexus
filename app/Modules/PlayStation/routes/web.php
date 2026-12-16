@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\PlayStation\Controllers\GameController;
 use App\Modules\PlayStation\Controllers\GameCostController;
 use App\Modules\PlayStation\Controllers\SyncController;
+use App\Modules\PlayStation\Controllers\TrophySyncController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth'])->prefix('playstation')->name('playstation.')->group(function () {
@@ -14,5 +15,6 @@ Route::middleware(['web', 'auth'])->prefix('playstation')->name('playstation.')-
     Route::patch('/{game}', [GameController::class, 'update'])->name('games.update');
     Route::post('/{game}/costs', [GameCostController::class, 'store'])->name('games.costs.store');
     Route::delete('/{game}/costs/{cost}', [GameCostController::class, 'destroy'])->name('games.costs.destroy');
+    Route::post('/{game}/trophies/sync', [TrophySyncController::class, 'store'])->name('games.trophies.sync');
     Route::get('/{game}', [GameController::class, 'show'])->name('games.show');
 });

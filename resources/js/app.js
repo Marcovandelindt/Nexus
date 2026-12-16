@@ -9,6 +9,7 @@
  */
 
 import { initDisclosure } from './components/disclosure.js';
+import { initModal } from './components/modal.js';
 import { initSyncModal } from '../../app/Modules/PlayStation/resources/js/index.js';
 
 const initialized = new WeakSet();
@@ -24,6 +25,13 @@ function bootstrap() {
     for (const el of document.querySelectorAll('[data-component="ps-sync-modal"]')) {
         if (!initialized.has(el)) {
             initSyncModal(el);
+            initialized.add(el);
+        }
+    }
+
+    for (const el of document.querySelectorAll('[data-component="modal"]')) {
+        if (!initialized.has(el)) {
+            initModal(el);
             initialized.add(el);
         }
     }

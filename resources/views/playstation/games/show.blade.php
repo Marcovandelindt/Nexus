@@ -1,5 +1,17 @@
 <x-layouts.app :title="$game->name" :subtitle="$subtitle">
 
+    @if(session('trophy_sync_result'))
+        <div class="alert alert--success">
+            Trophy sync complete — <strong>{{ session('trophy_sync_result') }}</strong> {{ Str::plural('trophy', session('trophy_sync_result')) }} synced.
+        </div>
+    @endif
+
+    @if(session('trophy_sync_error'))
+        <div class="alert alert--danger">
+            {{ session('trophy_sync_error') }}
+        </div>
+    @endif
+
     <div class="ps-show-actions">
         <a href="{{ route('playstation.games.index') }}" class="btn btn--secondary btn--sm">← Back</a>
         <a href="{{ route('playstation.games.edit', $game) }}" class="btn btn--secondary btn--sm">Edit</a>
@@ -46,7 +58,7 @@
             <svg class="ps-stat__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" />
             </svg>
-            <span class="ps-stat__value">—</span>
+            <span class="ps-stat__value">{{ $totalTrophies > 0 ? $earnedCount.' / '.$totalTrophies : '—' }}</span>
             <span class="ps-stat__label">Trophies</span>
         </div>
     </div>
@@ -77,6 +89,88 @@
                 </div>
             </div>
         @endif
+
+        <div class="card" data-component="disclosure">
+            <button type="button" class="card__header card__header--trigger" data-disclosure-trigger aria-expanded="false">
+                <div>
+                    <h2 class="card__title">Trophies</h2>
+                    @if($totalTrophies > 0)
+                        <p class="card__subtitle">{{ $earnedCount }} / {{ $totalTrophies }} earned</p>
+                    @endif
+                </div>
+                <div class="ps-trophy-header-actions">
+                    @if($game->np_communication_id)
+                        <button
+                            type="button"
+                            class="btn btn--secondary btn--sm"
+                            data-modal-trigger="trophy-sync-modal"
+                            onclick="event.stopPropagation()"
+                        >Sync</button>
+                    @endif
+                    <svg class="card__chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </div>
+            </button>
+            <div data-disclosure-content>
+                @if(! $game->np_communication_id)
+                    <p class="ps-trophy-empty">
+                        No NP Communication ID set.
+                        <a href="{{ route('playstation.games.edit', $game) }}">Edit the game</a> to add it and enable trophy sync.
+                    </p>
+                @elseif($trophies->isEmpty())
+                    <p class="ps-trophy-empty">
+                        No trophies synced yet.
+                        <button type="button" class="ps-trophy-empty__link" data-modal-trigger="trophy-sync-modal">Sync trophies now</button>
+                    </p>
+                @else
+                    <div class="ps-trophies">
+                        @foreach(['platinum', 'gold', 'silver', 'bronze'] as $type)
+                            @if($trophiesByType->has($type))
+                                @php $group = $trophiesByType->get($type); @endphp
+                                <div class="ps-trophy-group">
+                                    <div class="ps-trophy-group__header">
+                                        <span class="ps-trophy-type-label ps-trophy-type-label--{{ $type }}">{{ ucfirst($type) }}</span>
+                                        <span class="ps-trophy-group__count">{{ $group->where('earned', true)->count() }} / {{ $group->count() }}</span>
+                                    </div>
+                                    <ul class="ps-trophy-list">
+                                        @foreach($group as $trophy)
+                                            <li class="ps-trophy-item {{ $trophy->earned ? 'ps-trophy-item--earned' : 'ps-trophy-item--unearned' }}">
+                                                @if($trophy->icon_url)
+                                                    <img class="ps-trophy-item__icon" src="{{ $trophy->icon_url }}" alt="" loading="lazy">
+                                                @else
+                                                    <div class="ps-trophy-item__icon-placeholder">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" />
+                                                        </svg>
+                                                    </div>
+                                                @endif
+                                                <div class="ps-trophy-item__body">
+                                                    <div class="ps-trophy-item__title">{{ $trophy->title }}</div>
+                                                    @if($trophy->description)
+                                                        <div class="ps-trophy-item__desc">{{ $trophy->description }}</div>
+                                                    @endif
+                                                    <div class="ps-trophy-item__meta">
+                                                        @if($trophy->earned_rate !== null)
+                                                            <span class="ps-trophy-item__rate">{{ number_format((float) $trophy->earned_rate, 1) }}% earned</span>
+                                                        @endif
+                                                        @if($trophy->earned && $trophy->earned_at)
+                                                            <span class="ps-trophy-item__date">{{ $trophy->earned_at->format('d M Y') }}</span>
+                                                        @elseif(! $trophy->earned)
+                                                            <span class="ps-trophy-item__rate">Not earned</span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
 
         <div class="card" data-component="disclosure">
             <button type="button" class="card__header card__header--trigger" data-disclosure-trigger aria-expanded="true">
@@ -121,5 +215,47 @@
         </div>
 
     </div>
+
+    {{-- Trophy sync modal --}}
+    @if($game->np_communication_id)
+        <div
+            class="modal-backdrop"
+            id="trophy-sync-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-hidden="true"
+            aria-labelledby="trophy-sync-modal-title"
+            data-component="modal"
+        >
+            <div class="modal">
+                <div class="modal__header">
+                    <h2 class="modal__title" id="trophy-sync-modal-title">Sync trophies</h2>
+                    <button type="button" class="modal__close" aria-label="Close" data-modal-close>&times;</button>
+                </div>
+
+                <form method="POST" action="{{ route('playstation.games.trophies.sync', $game) }}">
+                    @csrf
+                    <div class="form-group">
+                        <label class="form-label" for="trophy-npsso">NPSSO token</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="trophy-npsso"
+                            name="npsso"
+                            required
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="Paste your NPSSO token here"
+                        >
+                        <p class="form-hint">
+                            Log in to <code>my.playstation.com</code>, then open DevTools →
+                            Application → Cookies and copy the value of <code>npsso</code>.
+                        </p>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full">Sync trophies</button>
+                </form>
+            </div>
+        </div>
+    @endif
 
 </x-layouts.app>

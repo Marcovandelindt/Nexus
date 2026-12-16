@@ -13,10 +13,10 @@ final class StoreCost
     public function execute(Game $game, string $label, string $price): void
     {
         GameCost::create([
-            'ulid'    => strtolower((string) Str::ulid()),
+            'ulid' => strtolower((string) Str::ulid()),
             'game_id' => $game->id,
-            'label'   => $label,
-            'price'   => $price,
+            'label' => $label,
+            'price' => $price,
         ]);
     }
 }

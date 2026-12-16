@@ -31,6 +31,6 @@ final class GameCost extends Model
 
     public function formattedPrice(): string
     {
-        return '€ ' . number_format((float) $this->price, 2, ',', '.');
+        return '€ '.number_format((float) $this->price, 2, ',', '.');
     }
 }

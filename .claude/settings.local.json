@@ -14,7 +14,10 @@
       "Bash(ddev describe *)",
       "Bash(powershell.exe -Command \"Get-Command ddev | Select-Object -ExpandProperty Source\")",
       "Bash(wsl ddev *)",
-      "Bash(wsl bash *)"
+      "Bash(wsl bash *)",
+      "mcp__plugin_context-mode_context-mode__ctx_batch_execute",
+      "mcp__plugin_context-mode_context-mode__ctx_execute",
+      "Bash(git checkout *)"
     ]
   }
 }

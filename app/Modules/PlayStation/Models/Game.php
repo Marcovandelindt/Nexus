@@ -19,6 +19,7 @@ final class Game extends Model
         'name',
         'platform',
         'cover_path',
+        'np_communication_id',
         'price',
     ];
 
@@ -39,6 +40,12 @@ final class Game extends Model
         return $this->hasMany(GameCost::class, 'game_id');
     }
 
+    /** @return HasMany<Trophy, $this> */
+    public function trophies(): HasMany
+    {
+        return $this->hasMany(Trophy::class, 'game_id');
+    }
+
     /** @param Collection<int, GameCost> $costs */
     public function totalPrice(Collection $costs): ?string
     {
@@ -48,7 +55,7 @@ final class Game extends Model
 
         $total = (float) ($this->price ?? 0) + $costs->sum('price');
 
-        return '€ ' . number_format($total, 2, ',', '.');
+        return '€ '.number_format($total, 2, ',', '.');
     }
 
     public function coverUrl(): ?string
@@ -61,7 +68,7 @@ final class Game extends Model
     public function formattedPrice(): ?string
     {
         return $this->price !== null
-            ? '€ ' . number_format((float) $this->price, 2, ',', '.')
+            ? '€ '.number_format((float) $this->price, 2, ',', '.')
             : null;
     }
 

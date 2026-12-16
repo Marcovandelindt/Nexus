@@ -56,6 +56,27 @@
                 @enderror
             </div>
 
+            <div class="form-group">
+                <label class="form-label" for="np_communication_id">NP Communication ID</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="np_communication_id"
+                    name="np_communication_id"
+                    value="{{ old('np_communication_id', $game->np_communication_id) }}"
+                    placeholder="e.g. NPWR21471_00"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <p class="form-hint">
+                    Required for trophy sync. Find it on
+                    <code>psnprofiles.com</code> or <code>exophase.com</code> in the game URL.
+                </p>
+                @error('np_communication_id')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+
             <button type="submit" class="btn btn--primary">Save</button>
         </form>
     </div>

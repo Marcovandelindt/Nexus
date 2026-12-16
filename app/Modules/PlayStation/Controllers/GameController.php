@@ -24,7 +24,7 @@ final class GameController extends Controller
 
         $stats = [
             'total_seconds' => Session::sum('duration_seconds'),
-            'game_count'    => $games->count(),
+            'game_count' => $games->count(),
             'session_count' => Session::count(),
         ];
 
@@ -40,7 +40,7 @@ final class GameController extends Controller
 
     public function update(UpdateGameRequest $request, Game $game, UpdateGame $action): RedirectResponse
     {
-        $action->execute($game, $request->file('cover'), $request->input('price'));
+        $action->execute($game, $request->file('cover'), $request->input('price'), $request->input('np_communication_id'));
 
         return redirect()->route('playstation.games.show', $game);
     }
@@ -57,6 +57,14 @@ final class GameController extends Controller
         $avgSeconds = $sessionCount > 0 ? intdiv($totalSeconds, $sessionCount) : 0;
         $subtitle = $game->platform.' · '.$sessionCount.' '.str()->plural('session', $sessionCount).' · '.Game::formatSeconds($totalSeconds);
 
-        return view('playstation.games.show', compact('game', 'sessions', 'subtitle', 'totalSeconds', 'sessionCount', 'avgSeconds'));
+        $trophies = $game->trophies()->orderByRaw("CASE type WHEN 'platinum' THEN 1 WHEN 'gold' THEN 2 WHEN 'silver' THEN 3 WHEN 'bronze' THEN 4 ELSE 5 END, external_id")->get();
+        $earnedCount = $trophies->where('earned', true)->count();
+        $totalTrophies = $trophies->count();
+        $trophiesByType = $trophies->groupBy('type');
+
+        return view('playstation.games.show', compact(
+            'game', 'sessions', 'subtitle', 'totalSeconds', 'sessionCount', 'avgSeconds',
+            'trophies', 'earnedCount', 'totalTrophies', 'trophiesByType'
+        ));
     }
 }
