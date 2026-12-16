@@ -288,6 +288,14 @@
     margin-bottom: var(--space-6);
 }
 
+// ── Edit layout ───────────────────────────────────────────────────────────
+
+.ps-edit-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
 // ── Edit form ─────────────────────────────────────────────────────────────
 
 .ps-cover-preview {

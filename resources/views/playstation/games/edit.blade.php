@@ -1,5 +1,6 @@
 <x-layouts.app :title="$game->name" subtitle="Edit game">
 
+    <div class="ps-edit-layout">
     <div class="card">
         <div class="card__header">
             <h2 class="card__title">Cover art</h2>
@@ -120,6 +121,8 @@
             </div>
             <button type="submit" class="btn btn--secondary">Add cost</button>
         </form>
+    </div>
+
     </div>
 
 </x-layouts.app>
