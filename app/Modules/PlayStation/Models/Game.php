@@ -26,7 +26,7 @@ final class Game extends Model
 
     public function formattedTotalPlay(): string
     {
-        return self::formatSeconds((int) ($this->sessions_duration_seconds_sum ?? 0));
+        return self::formatSeconds((int) ($this->sessions_sum_duration_seconds ?? 0));
     }
 
     public static function formatSeconds(int $seconds): string
