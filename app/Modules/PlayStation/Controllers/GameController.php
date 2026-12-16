@@ -7,6 +7,7 @@ namespace App\Modules\PlayStation\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\PlayStation\Actions\UpdateGame;
 use App\Modules\PlayStation\Models\Game;
+use App\Modules\PlayStation\Models\Session;
 use App\Modules\PlayStation\Requests\UpdateGameRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,13 @@ final class GameController extends Controller
             ->orderByDesc('sessions_max_started_at')
             ->get();
 
-        return view('playstation.games.index', compact('games'));
+        $stats = [
+            'total_seconds' => Session::sum('duration_seconds'),
+            'game_count'    => $games->count(),
+            'session_count' => Session::count(),
+        ];
+
+        return view('playstation.games.index', compact('games', 'stats'));
     }
 
     public function edit(Game $game): View

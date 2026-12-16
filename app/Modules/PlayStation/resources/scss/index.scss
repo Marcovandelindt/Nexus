@@ -102,6 +102,39 @@
     color: var(--color-danger);
 }
 
+// ── Stats row ─────────────────────────────────────────────────────────────
+
+.ps-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+}
+
+.ps-stat {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-6);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.ps-stat__value {
+    font-size: var(--font-size-2xl);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--color-text-primary);
+    line-height: 1;
+}
+
+.ps-stat__label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
 // ── Games overview ────────────────────────────────────────────────────────
 
 .ps-games-header {
@@ -224,7 +257,7 @@
 // ── Edit form ─────────────────────────────────────────────────────────────
 
 .ps-cover-preview {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-6);
     border-radius: var(--radius-md);
     overflow: hidden;
     aspect-ratio: 16 / 9;
