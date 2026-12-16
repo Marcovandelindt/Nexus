@@ -56,7 +56,7 @@ final class SyncTrophies
                 'description' => $def['trophyDetail'] ?? null,
                 'type' => $def['trophyType'] ?? 'bronze',
                 'icon_url' => $def['trophyIconUrl'] ?? null,
-                'earned_rate' => isset($def['trophyEarnedRate']) ? (float) $def['trophyEarnedRate'] : null,
+                'earned_rate' => isset($earnedData['trophyEarnedRate']) ? (float) $earnedData['trophyEarnedRate'] : null,
                 'earned' => $isEarned,
                 'earned_at' => $earnedAt,
             ]);
