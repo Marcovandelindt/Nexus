@@ -16,7 +16,8 @@ final class GameController extends Controller
 {
     public function index(): View
     {
-        $games = Game::withCount('sessions')
+        $games = Game::where('is_hidden', false)
+            ->withCount('sessions')
             ->withSum('sessions', 'duration_seconds')
             ->withMax('sessions', 'started_at')
             ->orderByDesc('sessions_max_started_at')
@@ -40,7 +41,7 @@ final class GameController extends Controller
 
     public function update(UpdateGameRequest $request, Game $game, UpdateGame $action): RedirectResponse
     {
-        $action->execute($game, $request->file('cover'), $request->input('price'), $request->input('np_communication_id'));
+        $action->execute($game, $request->file('cover'), $request->input('price'), $request->input('np_communication_id'), (bool) $request->input('is_hidden'));
 
         return redirect()->route('playstation.games.show', $game);
     }
@@ -62,9 +63,20 @@ final class GameController extends Controller
         $totalTrophies = $trophies->count();
         $trophiesByType = $trophies->groupBy('type');
 
+        $monthlySeconds = $game->sessions()
+            ->selectRaw("TO_CHAR(started_at, 'YYYY-MM') as month, SUM(duration_seconds) as total_seconds")
+            ->groupByRaw("TO_CHAR(started_at, 'YYYY-MM')")
+            ->orderBy('month')
+            ->pluck('total_seconds', 'month');
+
+        $chartData = [
+            'labels' => $monthlySeconds->keys()->all(),
+            'data' => $monthlySeconds->map(fn ($s) => round((int) $s / 3600, 1))->values()->all(),
+        ];
+
         return view('playstation.games.show', compact(
             'game', 'sessions', 'subtitle', 'totalSeconds', 'sessionCount', 'avgSeconds',
-            'trophies', 'earnedCount', 'totalTrophies', 'trophiesByType'
+            'trophies', 'earnedCount', 'totalTrophies', 'trophiesByType', 'chartData'
         ));
     }
 }

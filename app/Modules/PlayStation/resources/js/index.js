@@ -1,3 +1,50 @@
+import Chart from 'chart.js/auto';
+
+function formatMonth(ym) {
+    const [year, month] = ym.split('-');
+    return new Date(parseInt(year), parseInt(month) - 1)
+        .toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+}
+
+export function initGamePlaytimeChart(el) {
+    const raw = JSON.parse(el.dataset.chart);
+
+    new Chart(el, {
+        type: 'bar',
+        data: {
+            labels: raw.labels.map(formatMonth),
+            datasets: [{
+                data: raw.data,
+                backgroundColor: '#6366f1',
+                borderWidth: 0,
+                borderRadius: 3,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: { label: ctx => ` ${ctx.parsed.y}h` },
+                },
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#94a3b8' },
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    border: { color: 'rgba(255,255,255,0.1)' },
+                },
+                y: {
+                    ticks: { color: '#94a3b8', callback: v => `${v}h` },
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    border: { color: 'rgba(255,255,255,0.1)' },
+                },
+            },
+        },
+    });
+}
+
 /**
  * PlayStation sync modal.
  *

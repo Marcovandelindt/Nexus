@@ -162,6 +162,20 @@
             </div>
         </div>
 
+        @if(!empty($chartData['labels']))
+        <div class="card ps-chart-card">
+            <div class="card__header">
+                <h2 class="card__title">Monthly playtime</h2>
+            </div>
+            <div class="ps-chart-wrapper">
+                <canvas
+                    data-component="ps-game-playtime-chart"
+                    data-chart="{{ json_encode($chartData) }}"
+                ></canvas>
+            </div>
+        </div>
+        @endif
+
         <div class="card" data-component="disclosure">
             <button type="button" class="card__header card__header--trigger" data-disclosure-trigger aria-expanded="true">
                 <div>
