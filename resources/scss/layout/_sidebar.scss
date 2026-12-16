@@ -12,8 +12,9 @@
     padding: var(--space-4) var(--space-2);
     margin-bottom: var(--space-4);
     font-size: var(--font-size-xl);
-    font-weight: 700;
-    color: var(--color-text-primary);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-primary);
 }
 
 .sidebar__nav-group {
@@ -49,8 +50,10 @@
 
     &[aria-current="page"],
     &.is-active {
-        background-color: var(--color-surface-raised);
-        color: var(--color-text-primary);
+        background-color: rgb(99 102 241 / 0.1);
+        color: var(--color-primary);
+        font-weight: 600;
+        box-shadow: inset 2px 0 0 var(--color-primary);
     }
 
     &:focus-visible {
