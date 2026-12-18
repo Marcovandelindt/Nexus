@@ -17,7 +17,7 @@ final class GameNoteController extends Controller
     {
         $action->execute($game, $request->input('body'));
 
-        return redirect()->route('playstation.games.show', $game);
+        return redirect()->to(route('playstation.games.show', $game).'#tab-notes');
     }
 
     public function destroy(Game $game, GameNote $note): RedirectResponse
@@ -25,6 +25,6 @@ final class GameNoteController extends Controller
         abort_if($note->game_id !== $game->id, 404);
         $note->delete();
 
-        return redirect()->route('playstation.games.show', $game);
+        return redirect()->to(route('playstation.games.show', $game).'#tab-notes');
     }
 }

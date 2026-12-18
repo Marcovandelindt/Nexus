@@ -10,11 +10,19 @@
 
 import { initDisclosure } from './components/disclosure.js';
 import { initModal } from './components/modal.js';
+import { initTabs } from './components/tabs.js';
 import { initSyncModal, initGamePlaytimeChart } from '../../app/Modules/PlayStation/resources/js/index.js';
 
 const initialized = new WeakSet();
 
 function bootstrap() {
+    for (const el of document.querySelectorAll('[data-component="tabs"]')) {
+        if (!initialized.has(el)) {
+            initTabs(el);
+            initialized.add(el);
+        }
+    }
+
     for (const el of document.querySelectorAll('[data-component="disclosure"]')) {
         if (!initialized.has(el)) {
             initDisclosure(el);
