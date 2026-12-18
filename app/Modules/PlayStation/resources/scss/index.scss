@@ -506,6 +506,10 @@
         padding-top: 0;
     }
 
+    &:last-child {
+        border-bottom: none;
+    }
+
     &--completed {
         .ps-todos-list__label {
             color: var(--color-text-muted);
