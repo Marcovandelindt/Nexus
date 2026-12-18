@@ -91,6 +91,60 @@
         @endif
 
         <div class="card" data-component="disclosure">
+            <button type="button" class="card__header card__header--trigger" data-disclosure-trigger aria-expanded="true">
+                <div>
+                    <h2 class="card__title">Notes</h2>
+                    @if($game->notes->isNotEmpty())
+                        <p class="card__subtitle">{{ $game->notes->count() }} {{ Str::plural('note', $game->notes->count()) }}</p>
+                    @endif
+                </div>
+                <svg class="card__chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+            </button>
+            <div data-disclosure-content>
+                <div>
+                    @if($game->notes->isNotEmpty())
+                        <ul class="ps-notes-list">
+                            @foreach($game->notes as $note)
+                                <li class="ps-notes-list__item">
+                                    <p class="ps-notes-list__body">{{ $note->body }}</p>
+                                    <div class="ps-notes-list__footer">
+                                        <span class="ps-notes-list__date">{{ $note->created_at->format('d M Y') }}</span>
+                                        <form method="POST" action="{{ route('playstation.games.notes.destroy', [$game, $note]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn--danger btn--sm">Remove</button>
+                                        </form>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    <form method="POST" action="{{ route('playstation.games.notes.store', $game) }}" class="ps-notes-form">
+                        @csrf
+                        <div class="form-group">
+                            <label class="form-label" for="note-body">New note</label>
+                            <textarea
+                                class="form-control"
+                                id="note-body"
+                                name="body"
+                                rows="3"
+                                maxlength="5000"
+                                placeholder="Tips, things to remember…"
+                            >{{ old('body') }}</textarea>
+                            @error('body')
+                                <p class="form-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <button type="submit" class="btn btn--secondary">Add note</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-component="disclosure">
             <div class="card__header">
                 <button type="button" class="card__header-toggle" data-disclosure-trigger aria-expanded="true">
                     <div>

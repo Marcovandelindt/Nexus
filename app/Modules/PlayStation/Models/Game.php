@@ -48,6 +48,12 @@ final class Game extends Model
         return $this->hasMany(Trophy::class, 'game_id');
     }
 
+    /** @return HasMany<GameNote, $this> */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(GameNote::class, 'game_id')->orderByDesc('created_at');
+    }
+
     /** @param Collection<int, GameCost> $costs */
     public function totalPrice(Collection $costs): ?string
     {

@@ -442,6 +442,52 @@
     }
 }
 
+// ── Notes ─────────────────────────────────────────────────────────────────
+
+.ps-notes-list {
+    list-style: none;
+    margin-bottom: var(--space-6);
+}
+
+.ps-notes-list__item {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+
+    &:first-child {
+        padding-top: 0;
+    }
+}
+
+.ps-notes-list__body {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    margin-bottom: var(--space-2);
+}
+
+.ps-notes-list__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.ps-notes-list__date {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.ps-notes-form {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+
+    .ps-notes-list + & {
+        border-top: none;
+    }
+}
+
 // ── Trophies ──────────────────────────────────────────────────────────────
 
 .ps-trophy-empty {
