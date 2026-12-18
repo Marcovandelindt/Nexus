@@ -10,12 +10,13 @@ use Illuminate\Support\Str;
 
 final class StoreTodo
 {
-    public function execute(Game $game, string $body): void
+    public function execute(Game $game, string $body, ?string $location): void
     {
         GameTodo::create([
             'ulid' => strtolower((string) Str::ulid()),
             'game_id' => $game->id,
             'body' => $body,
+            'location' => $location,
         ]);
     }
 }

@@ -15,6 +15,7 @@ final class GameTodo extends Model
         'ulid',
         'game_id',
         'body',
+        'location',
         'completed',
         'completed_at',
     ];

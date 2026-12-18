@@ -178,7 +178,18 @@
                                             @endif
                                         </button>
                                     </form>
-                                    <span class="ps-todos-list__label">{{ $todo->body }}</span>
+                                    <div class="ps-todos-list__body">
+                                        <span class="ps-todos-list__label">{{ $todo->body }}</span>
+                                        @if($todo->location)
+                                            <span class="ps-todos-list__location">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                                </svg>
+                                                {{ $todo->location }}
+                                            </span>
+                                        @endif
+                                    </div>
                                     <div class="ps-todos-list__meta">
                                         @if($todo->completed && $todo->completed_at)
                                             <span class="ps-todos-list__date">Done {{ $todo->completed_at->format('d M Y') }}</span>
@@ -196,20 +207,37 @@
 
                     <form method="POST" action="{{ route('playstation.games.todos.store', $game) }}" class="ps-todos-form">
                         @csrf
-                        <div class="form-group">
-                            <label class="form-label" for="todo-body">New to-do</label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="todo-body"
-                                name="body"
-                                maxlength="1000"
-                                value="{{ old('body') }}"
-                                placeholder="Something to check or do…"
-                            >
-                            @error('body')
-                                <p class="form-error">{{ $message }}</p>
-                            @enderror
+                        <div class="ps-todos-form__fields">
+                            <div class="form-group">
+                                <label class="form-label" for="todo-body">To-do</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="todo-body"
+                                    name="body"
+                                    maxlength="1000"
+                                    value="{{ old('body') }}"
+                                    placeholder="Something to check or do…"
+                                >
+                                @error('body')
+                                    <p class="form-error">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="todo-location">Location</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="todo-location"
+                                    name="location"
+                                    maxlength="255"
+                                    value="{{ old('location') }}"
+                                    placeholder="e.g. World 3-4, Chapter 7…"
+                                >
+                                @error('location')
+                                    <p class="form-error">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
                         <button type="submit" class="btn btn--secondary">Add to-do</button>
                     </form>

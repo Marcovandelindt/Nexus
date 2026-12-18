@@ -550,11 +550,32 @@
     }
 }
 
-.ps-todos-list__label {
+.ps-todos-list__body {
     flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.ps-todos-list__label {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     line-height: 1.4;
+}
+
+.ps-todos-list__location {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+
+    svg {
+        width: 0.75rem;
+        height: 0.75rem;
+        flex-shrink: 0;
+    }
 }
 
 .ps-todos-list__meta {
@@ -573,6 +594,12 @@
 .ps-todos-form {
     padding-top: var(--space-4);
     border-top: 1px solid var(--color-border);
+}
+
+.ps-todos-form__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--space-4);
 }
 
 // ── Trophies ──────────────────────────────────────────────────────────────

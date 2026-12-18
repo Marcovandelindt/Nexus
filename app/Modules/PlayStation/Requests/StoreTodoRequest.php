@@ -13,6 +13,7 @@ final class StoreTodoRequest extends FormRequest
     {
         return [
             'body' => ['required', 'string', 'max:1000'],
+            'location' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

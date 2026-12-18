@@ -15,7 +15,7 @@ final class GameTodoController extends Controller
 {
     public function store(StoreTodoRequest $request, Game $game, StoreTodo $action): RedirectResponse
     {
-        $action->execute($game, $request->input('body'));
+        $action->execute($game, $request->input('body'), $request->input('location'));
 
         return redirect()->route('playstation.games.show', $game);
     }
