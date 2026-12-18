@@ -52,7 +52,7 @@ final class GameController extends Controller
             ->orderByDesc('started_at')
             ->paginate(25);
 
-        $game->load('costs', 'notes');
+        $game->load('costs', 'notes', 'todos');
         $totalSeconds = (int) $game->sessions()->sum('duration_seconds');
         $sessionCount = $sessions->total();
         $avgSeconds = $sessionCount > 0 ? intdiv($totalSeconds, $sessionCount) : 0;

@@ -488,6 +488,93 @@
     }
 }
 
+// ── To-do ─────────────────────────────────────────────────────────────────
+
+.ps-todos-list {
+    list-style: none;
+    margin-bottom: var(--space-6);
+}
+
+.ps-todos-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+
+    &:first-child {
+        padding-top: 0;
+    }
+
+    &--completed {
+        .ps-todos-list__label {
+            color: var(--color-text-muted);
+            text-decoration: line-through;
+        }
+
+        .ps-todos-toggle {
+            color: var(--color-success);
+        }
+    }
+}
+
+.ps-todos-toggle-form {
+    flex-shrink: 0;
+    display: contents;
+}
+
+.ps-todos-toggle {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: color var(--transition-fast);
+
+    &:hover {
+        color: var(--color-primary);
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+        border-radius: var(--radius-sm);
+    }
+
+    svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+.ps-todos-list__label {
+    flex: 1;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+}
+
+.ps-todos-list__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+}
+
+.ps-todos-list__date {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.ps-todos-form {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+
 // ── Trophies ──────────────────────────────────────────────────────────────
 
 .ps-trophy-empty {

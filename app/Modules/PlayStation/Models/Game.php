@@ -54,6 +54,12 @@ final class Game extends Model
         return $this->hasMany(GameNote::class, 'game_id')->orderByDesc('created_at');
     }
 
+    /** @return HasMany<GameTodo, $this> */
+    public function todos(): HasMany
+    {
+        return $this->hasMany(GameTodo::class, 'game_id')->orderByRaw('completed ASC, created_at ASC');
+    }
+
     /** @param Collection<int, GameCost> $costs */
     public function totalPrice(Collection $costs): ?string
     {

@@ -145,6 +145,79 @@
         </div>
 
         <div class="card" data-component="disclosure">
+            <button type="button" class="card__header card__header--trigger" data-disclosure-trigger aria-expanded="true">
+                <div>
+                    <h2 class="card__title">To-do</h2>
+                    @if($game->todos->isNotEmpty())
+                        @php $pendingCount = $game->todos->where('completed', false)->count(); @endphp
+                        <p class="card__subtitle">{{ $pendingCount }} {{ Str::plural('item', $pendingCount) }} open</p>
+                    @endif
+                </div>
+                <svg class="card__chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+            </button>
+            <div data-disclosure-content>
+                <div>
+                    @if($game->todos->isNotEmpty())
+                        <ul class="ps-todos-list">
+                            @foreach($game->todos as $todo)
+                                <li class="ps-todos-list__item {{ $todo->completed ? 'ps-todos-list__item--completed' : '' }}">
+                                    <form method="POST" action="{{ route('playstation.games.todos.update', [$game, $todo]) }}" class="ps-todos-toggle-form">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="ps-todos-toggle" aria-label="{{ $todo->completed ? 'Mark as open' : 'Mark as done' }}">
+                                            @if($todo->completed)
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                    <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clip-rule="evenodd" />
+                                                </svg>
+                                            @else
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                                </svg>
+                                            @endif
+                                        </button>
+                                    </form>
+                                    <span class="ps-todos-list__label">{{ $todo->body }}</span>
+                                    <div class="ps-todos-list__meta">
+                                        @if($todo->completed && $todo->completed_at)
+                                            <span class="ps-todos-list__date">Done {{ $todo->completed_at->format('d M Y') }}</span>
+                                        @endif
+                                        <form method="POST" action="{{ route('playstation.games.todos.destroy', [$game, $todo]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn--danger btn--sm">Remove</button>
+                                        </form>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    <form method="POST" action="{{ route('playstation.games.todos.store', $game) }}" class="ps-todos-form">
+                        @csrf
+                        <div class="form-group">
+                            <label class="form-label" for="todo-body">New to-do</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="todo-body"
+                                name="body"
+                                maxlength="1000"
+                                value="{{ old('body') }}"
+                                placeholder="Something to check or do…"
+                            >
+                            @error('body')
+                                <p class="form-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <button type="submit" class="btn btn--secondary">Add to-do</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-component="disclosure">
             <div class="card__header">
                 <button type="button" class="card__header-toggle" data-disclosure-trigger aria-expanded="true">
                     <div>
