@@ -94,7 +94,11 @@ final class ImportStreamingHistory
             fn (string $id) => ! isset($map[$id]),
         ));
 
-        foreach (array_chunk($missing, 50) as $chunk) {
+        foreach (array_chunk($missing, 50) as $index => $chunk) {
+            if ($index > 0) {
+                usleep(300_000); // 300 ms between batches to stay under the rate limit
+            }
+
             $trackDataList = $client->tracks($chunk);
 
             foreach ($trackDataList as $trackData) {

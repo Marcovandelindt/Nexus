@@ -100,20 +100,26 @@ final class SpotifyClient
     }
 
     /**
-     * GET wrapper that retries once on 429, sleeping for Retry-After seconds.
+     * GET wrapper that retries up to 3 times on 429, sleeping for Retry-After seconds.
      *
      * @param  array<string, mixed>  $query
      */
     private function get(string $path, array $query = []): Response
     {
-        $response = $this->authedRequest()->get(self::API_BASE.$path, $query);
+        $response = null;
 
-        if ($response->status() === 429) {
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $response = $this->authedRequest()->get(self::API_BASE.$path, $query);
+
+            if ($response->status() !== 429) {
+                break;
+            }
+
             $wait = max(1, (int) $response->header('Retry-After'));
             sleep($wait);
-            $response = $this->authedRequest()->get(self::API_BASE.$path, $query);
         }
 
+        /** @var Response $response */
         if (! $response->successful()) {
             throw new RuntimeException("Spotify request to {$path} failed: ".$response->body());
         }
