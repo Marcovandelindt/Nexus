@@ -14,8 +14,6 @@ use Illuminate\Support\Str;
 
 final class SyncRecentlyPlayed
 {
-    private const MIN_LISTEN_MS = 30_000;
-
     public function execute(): int
     {
         $items = (new SpotifyClient)->recentlyPlayed();
@@ -24,30 +22,12 @@ final class SyncRecentlyPlayed
             return 0;
         }
 
-        // Sort ascending so we can compare consecutive timestamps.
-        usort($items, fn ($a, $b) => strcmp($a['played_at'], $b['played_at']));
-
         $stored = 0;
 
-        foreach ($items as $index => $item) {
+        foreach ($items as $item) {
             $trackData = $item['track'] ?? null;
 
             if ($trackData === null) {
-                continue;
-            }
-
-            $playedAt = Carbon::parse($item['played_at']);
-            $durationMs = (int) ($trackData['duration_ms'] ?? 0);
-
-            // Estimate listen time from gap to next play, capped at track duration.
-            $nextItem = $items[$index + 1] ?? null;
-            $gapMs = $nextItem !== null
-                ? Carbon::parse($nextItem['played_at'])->diffInMilliseconds($playedAt)
-                : $durationMs;
-
-            $estimatedMs = min($durationMs, $gapMs);
-
-            if ($estimatedMs < self::MIN_LISTEN_MS) {
                 continue;
             }
 
@@ -55,7 +35,7 @@ final class SyncRecentlyPlayed
 
             $play = Play::firstOrCreate([
                 'track_id' => $track->id,
-                'played_at' => $playedAt->utc()->toDateTimeString(),
+                'played_at' => Carbon::parse($item['played_at'])->utc()->toDateTimeString(),
             ]);
 
             if ($play->wasRecentlyCreated) {
