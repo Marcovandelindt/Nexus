@@ -59,6 +59,8 @@ final class SyncTrophies
                 'earned_rate' => isset($earnedData['trophyEarnedRate']) ? (float) $earnedData['trophyEarnedRate'] : null,
                 'earned' => $isEarned,
                 'earned_at' => $earnedAt,
+                'progress' => $earnedData['progress'] ?? null,
+                'progress_rate' => isset($earnedData['progressRate']) ? (float) $earnedData['progressRate'] : null,
             ]);
 
             $trophy->save();

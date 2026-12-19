@@ -54,6 +54,12 @@ export function initGamePlaytimeChart(el) {
  * </div>
  */
 
+export function initTrophyProgressBars() {
+    for (const el of document.querySelectorAll('[data-progress-rate]')) {
+        el.style.width = el.dataset.progressRate + '%';
+    }
+}
+
 export function initSyncModal(element) {
     const triggers = document.querySelectorAll('[data-modal-trigger="sync-modal"]');
     const closeButtons = element.querySelectorAll('[data-modal-close]');

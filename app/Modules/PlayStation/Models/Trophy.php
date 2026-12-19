@@ -22,6 +22,8 @@ final class Trophy extends Model
         'earned_rate',
         'earned',
         'earned_at',
+        'progress',
+        'progress_rate',
     ];
 
     /** @var array<string, string> */
@@ -29,6 +31,7 @@ final class Trophy extends Model
         'earned' => 'boolean',
         'earned_at' => 'datetime',
         'earned_rate' => 'decimal:2',
+        'progress_rate' => 'decimal:2',
     ];
 
     /** @return BelongsTo<Game, $this> */

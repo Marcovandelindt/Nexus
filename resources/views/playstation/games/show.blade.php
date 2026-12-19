@@ -264,6 +264,14 @@
                                                                     <span class="ps-trophy-item__rate">Not earned</span>
                                                                 @endif
                                                             </div>
+                                                            @if(! $trophy->earned && (float) $trophy->progress_rate > 0)
+                                                                <div class="ps-trophy-item__progress">
+                                                                    <div class="ps-trophy-item__progress-bar">
+                                                                        <div class="ps-trophy-item__progress-fill" data-progress-rate="{{ (int) $trophy->progress_rate }}"></div>
+                                                                    </div>
+                                                                    <span class="ps-trophy-item__progress-label">{{ (int) $trophy->progress_rate }}% complete</span>
+                                                                </div>
+                                                            @endif
                                                         </div>
                                                     </li>
                                                 @endforeach
