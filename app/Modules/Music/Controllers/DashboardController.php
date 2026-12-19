@@ -36,8 +36,7 @@ final class DashboardController extends Controller
 
         $recentPlays = Play::with(['track.artists', 'track.album'])
             ->orderByDesc('played_at')
-            ->limit(20)
-            ->get();
+            ->paginate(25);
 
         $weekly = $this->weeklyStats();
 

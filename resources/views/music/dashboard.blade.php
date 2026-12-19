@@ -62,6 +62,12 @@
                             @endforeach
                         </ul>
                     @endif
+
+                    @if($recentPlays->hasPages())
+                        <div class="mu-pagination">
+                            {{ $recentPlays->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
 

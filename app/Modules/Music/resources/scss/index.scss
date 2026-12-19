@@ -239,6 +239,12 @@
     font-variant-numeric: tabular-nums;
 }
 
+// ── Pagination ────────────────────────────────────────────────────────────
+
+.mu-pagination {
+    margin-top: var(--space-4);
+}
+
 // ── Show cards wrapper ────────────────────────────────────────────────────
 
 .mu-show-cards {
