@@ -72,24 +72,21 @@ final class SyncRecentlyPlayed
         $albumData = $trackData['album'] ?? [];
         $album = $this->upsertAlbum($albumData);
 
-        $track = Track::updateOrCreate(
-            ['spotify_id' => $trackData['id']],
-            [
-                'ulid' => fn () => strtolower((string) Str::ulid()),
-                'album_id' => $album->id,
-                'title' => $trackData['name'],
-                'duration_ms' => $trackData['duration_ms'],
-                'popularity' => $trackData['popularity'] ?? null,
-                'explicit' => $trackData['explicit'] ?? false,
-                'preview_url' => $trackData['preview_url'] ?? null,
-                'track_number' => $trackData['track_number'] ?? null,
-            ],
-        );
+        $track = Track::firstOrNew(['spotify_id' => $trackData['id']]);
 
-        if ($track->wasRecentlyCreated) {
+        if (! $track->exists) {
             $track->ulid = strtolower((string) Str::ulid());
-            $track->save();
         }
+
+        $track->fill([
+            'album_id' => $album->id,
+            'title' => $trackData['name'],
+            'duration_ms' => $trackData['duration_ms'],
+            'popularity' => $trackData['popularity'] ?? null,
+            'explicit' => $trackData['explicit'] ?? false,
+            'preview_url' => $trackData['preview_url'] ?? null,
+            'track_number' => $trackData['track_number'] ?? null,
+        ])->save();
 
         $artistIds = array_map(
             fn (mixed $a) => $this->upsertArtist((array) $a)->id,
@@ -106,20 +103,18 @@ final class SyncRecentlyPlayed
     {
         $releaseDate = $this->parseReleaseDate($albumData['release_date'] ?? null, $albumData['release_date_precision'] ?? null);
 
-        $album = Album::updateOrCreate(
-            ['spotify_id' => $albumData['id']],
-            [
-                'name' => $albumData['name'],
-                'image_url' => $albumData['images'][0]['url'] ?? null,
-                'release_date' => $releaseDate,
-                'total_tracks' => $albumData['total_tracks'] ?? null,
-            ],
-        );
+        $album = Album::firstOrNew(['spotify_id' => $albumData['id']]);
 
-        if ($album->wasRecentlyCreated) {
+        if (! $album->exists) {
             $album->ulid = strtolower((string) Str::ulid());
-            $album->save();
         }
+
+        $album->fill([
+            'name' => $albumData['name'],
+            'image_url' => $albumData['images'][0]['url'] ?? null,
+            'release_date' => $releaseDate,
+            'total_tracks' => $albumData['total_tracks'] ?? null,
+        ])->save();
 
         $artistIds = array_map(
             fn (mixed $a) => $this->upsertArtist((array) $a)->id,
@@ -134,20 +129,18 @@ final class SyncRecentlyPlayed
     /** @param array<string, mixed> $artistData */
     private function upsertArtist(array $artistData): Artist
     {
-        $artist = Artist::updateOrCreate(
-            ['spotify_id' => $artistData['id']],
-            [
-                'name' => $artistData['name'],
-                'image_url' => $artistData['images'][0]['url'] ?? null,
-                'genres' => $artistData['genres'] ?? null,
-                'popularity' => $artistData['popularity'] ?? null,
-            ],
-        );
+        $artist = Artist::firstOrNew(['spotify_id' => $artistData['id']]);
 
-        if ($artist->wasRecentlyCreated) {
+        if (! $artist->exists) {
             $artist->ulid = strtolower((string) Str::ulid());
-            $artist->save();
         }
+
+        $artist->fill([
+            'name' => $artistData['name'],
+            'image_url' => $artistData['images'][0]['url'] ?? null,
+            'genres' => $artistData['genres'] ?? null,
+            'popularity' => $artistData['popularity'] ?? null,
+        ])->save();
 
         return $artist;
     }
