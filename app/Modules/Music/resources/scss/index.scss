@@ -721,3 +721,40 @@
 .mu-table__row--unplayed {
     opacity: 0.4;
 }
+
+// ── Import page ───────────────────────────────────────────────────────────
+
+.mu-import-card__body {
+    padding: var(--space-6);
+}
+
+.mu-import-card__hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-6);
+    line-height: 1.6;
+}
+
+.mu-import-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: 480px;
+}
+
+.mu-import-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.mu-import-form__label {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-primary);
+}
+
+.mu-import-form__input {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+}

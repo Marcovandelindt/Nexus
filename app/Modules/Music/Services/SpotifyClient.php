@@ -13,8 +13,11 @@ use RuntimeException;
 final class SpotifyClient
 {
     private const API_BASE = 'https://api.spotify.com/v1';
+
     private const AUTH_URL = 'https://accounts.spotify.com/authorize';
+
     private const TOKEN_URL = 'https://accounts.spotify.com/api/token';
+
     private const SCOPE = 'user-read-recently-played';
 
     public function authRedirectUrl(string $state): string
@@ -58,7 +61,27 @@ final class SpotifyClient
     }
 
     /**
-     * @param  list<string> $ids  Spotify artist IDs (max 50 per call)
+     * @param  list<string>  $ids  Spotify track IDs (max 50 per call)
+     * @return list<array<string, mixed>>
+     */
+    public function tracks(array $ids): array
+    {
+        if (empty($ids)) {
+            return [];
+        }
+
+        $response = $this->authedRequest()
+            ->get(self::API_BASE.'/tracks', ['ids' => implode(',', $ids)]);
+
+        if (! $response->successful()) {
+            throw new RuntimeException('Spotify tracks request failed: '.$response->body());
+        }
+
+        return $response->json('tracks', []);
+    }
+
+    /**
+     * @param  list<string>  $ids  Spotify artist IDs (max 50 per call)
      * @return list<array<string, mixed>>
      */
     public function artists(array $ids): array

@@ -8,6 +8,10 @@
         <div class="alert alert--danger">{{ session('error') }}</div>
     @endif
 
+    <div class="mu-show-actions">
+        <a href="{{ route('music.import.show') }}" class="btn btn--secondary btn--sm">Import history</a>
+    </div>
+
     @if(! $connected)
         <div class="mu-connect-card">
             <div class="mu-connect-card__body">
