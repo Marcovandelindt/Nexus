@@ -1,6 +1,8 @@
 <?php
 
 declare(strict_types=1);
+use App\Modules\Music\Providers\MusicServiceProvider;
+use App\Modules\News\Providers\NewsServiceProvider;
 use App\Modules\PlayStation\Providers\PlayStationServiceProvider;
 
 return [
@@ -18,7 +20,7 @@ return [
     // ],
 
     'music' => [
-        'provider' => App\Modules\Music\Providers\MusicServiceProvider::class,
+        'provider' => MusicServiceProvider::class,
         'installed' => true,
         'enabled' => env('MODULE_MUSIC_ENABLED', true),
         'depends_on' => [],
@@ -28,6 +30,13 @@ return [
         'provider' => PlayStationServiceProvider::class,
         'installed' => true,
         'enabled' => env('MODULE_PLAYSTATION_ENABLED', true),
+        'depends_on' => [],
+    ],
+
+    'news' => [
+        'provider' => NewsServiceProvider::class,
+        'installed' => true,
+        'enabled' => env('MODULE_NEWS_ENABLED', true),
         'depends_on' => [],
     ],
 ];
