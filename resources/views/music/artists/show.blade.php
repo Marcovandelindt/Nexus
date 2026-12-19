@@ -36,6 +36,8 @@
         </div>
     </div>
 
+    <div class="mu-show-cards">
+
     @if($tracks->isNotEmpty())
     <div class="card">
         <div class="card__header">
@@ -87,5 +89,7 @@
         </ul>
     </div>
     @endif
+
+    </div>{{-- .mu-show-cards --}}
 
 </x-layouts.app>

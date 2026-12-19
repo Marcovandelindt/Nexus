@@ -95,6 +95,14 @@
     }
 }
 
+// ── Show cards wrapper ────────────────────────────────────────────────────
+
+.mu-show-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
 // ── Show actions bar ──────────────────────────────────────────────────────
 
 .mu-show-actions {

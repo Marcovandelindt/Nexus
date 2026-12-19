@@ -16,7 +16,8 @@ final class SyncRecentlyPlayed
 {
     public function execute(): int
     {
-        $items = (new SpotifyClient)->recentlyPlayed();
+        $client = new SpotifyClient;
+        $items = $client->recentlyPlayed();
 
         if (empty($items)) {
             return 0;
@@ -43,7 +44,32 @@ final class SyncRecentlyPlayed
             }
         }
 
+        $this->enrichArtists($client);
+
         return $stored;
+    }
+
+    private function enrichArtists(SpotifyClient $client): void
+    {
+        $ids = Artist::whereNull('image_url')
+            ->pluck('spotify_id')
+            ->all();
+
+        foreach (array_chunk($ids, 50) as $chunk) {
+            $artistData = $client->artists($chunk);
+
+            foreach ($artistData as $data) {
+                if (empty($data['id'])) {
+                    continue;
+                }
+
+                Artist::where('spotify_id', $data['id'])->update([
+                    'image_url' => $data['images'][0]['url'] ?? null,
+                    'genres' => $data['genres'] ?? null,
+                    'popularity' => $data['popularity'] ?? null,
+                ]);
+            }
+        }
     }
 
     /** @param array<string, mixed> $trackData */

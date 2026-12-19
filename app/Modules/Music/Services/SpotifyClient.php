@@ -57,6 +57,26 @@ final class SpotifyClient
         );
     }
 
+    /**
+     * @param  list<string> $ids  Spotify artist IDs (max 50 per call)
+     * @return list<array<string, mixed>>
+     */
+    public function artists(array $ids): array
+    {
+        if (empty($ids)) {
+            return [];
+        }
+
+        $response = $this->authedRequest()
+            ->get(self::API_BASE.'/artists', ['ids' => implode(',', $ids)]);
+
+        if (! $response->successful()) {
+            throw new RuntimeException('Spotify artists request failed: '.$response->body());
+        }
+
+        return $response->json('artists', []);
+    }
+
     /** @return list<array<string, mixed>> */
     public function recentlyPlayed(): array
     {
