@@ -1,0 +1,175 @@
+@use "../../../../../resources/scss/abstracts" as *;
+
+// ── Filter bar ────────────────────────────────────────────────────────────
+
+.nw-filter-bar {
+    display: flex;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+}
+
+.nw-filter-bar__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    border: 1px solid var(--color-border);
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+
+    &:hover {
+        color: var(--color-text-primary);
+        border-color: var(--color-text-muted);
+    }
+}
+
+.nw-filter-bar__item--active {
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-raised);
+    border-color: var(--color-border-strong);
+}
+
+// ── Unread badge ──────────────────────────────────────────────────────────
+
+.nw-unread-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-full);
+    background-color: var(--color-primary);
+    color: #fff;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1;
+}
+
+// ── Feed list ─────────────────────────────────────────────────────────────
+
+.nw-feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+// ── Feed item ─────────────────────────────────────────────────────────────
+
+.nw-feed-item {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    transition: border-color 0.15s;
+
+    &:hover {
+        border-color: var(--color-border-strong);
+    }
+}
+
+.nw-feed-item--read {
+    opacity: 0.5;
+}
+
+.nw-feed-item__header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.nw-feed-item__title {
+    flex: 1;
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    line-height: 1.4;
+
+    &:hover {
+        color: var(--color-primary);
+    }
+}
+
+.nw-feed-item__badge {
+    flex-shrink: 0;
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.nw-feed-item__badge--ai {
+    background-color: rgb(99 102 241 / 0.15);
+    color: #818cf8;
+}
+
+.nw-feed-item__badge--security {
+    background-color: rgb(248 113 113 / 0.15);
+    color: #f87171;
+}
+
+.nw-feed-item__summary {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.nw-feed-item__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-1);
+}
+
+.nw-feed-item__meta {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.nw-feed-item__read-form {
+    margin: 0;
+}
+
+.nw-feed-item__read-btn {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+        color: var(--color-text-primary);
+    }
+}
+
+// ── Empty state ───────────────────────────────────────────────────────────
+
+.nw-empty {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+// ── Pagination ────────────────────────────────────────────────────────────
+
+.nw-pagination {
+    margin-top: var(--space-6);
+}
