@@ -17,6 +17,13 @@ return [
     //     'depends_on' => [],
     // ],
 
+    'music' => [
+        'provider' => App\Modules\Music\Providers\MusicServiceProvider::class,
+        'installed' => true,
+        'enabled' => env('MODULE_MUSIC_ENABLED', true),
+        'depends_on' => [],
+    ],
+
     'playstation' => [
         'provider' => PlayStationServiceProvider::class,
         'installed' => true,
