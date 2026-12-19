@@ -27,15 +27,12 @@ final class ArtistController extends Controller
 
         $tracks = $artist->tracks()
             ->withCount('plays')
-            ->having('plays_count', '>', 0)
+            ->whereHas('plays')
             ->orderByDesc('plays_count')
             ->get();
 
         $rawAlbums = $artist->albums()
-            ->withCount(['tracks as played_tracks_count' => function ($query) {
-                $query->whereHas('plays');
-            }])
-            ->having('played_tracks_count', '>', 0)
+            ->whereHas('tracks.plays')
             ->get();
 
         $albumPlayCounts = Play::join('music_tracks', 'music_plays.track_id', '=', 'music_tracks.id')
