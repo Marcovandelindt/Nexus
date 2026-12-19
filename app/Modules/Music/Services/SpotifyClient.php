@@ -6,6 +6,7 @@ namespace App\Modules\Music\Services;
 
 use App\Modules\Music\Models\Credential;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -70,12 +71,7 @@ final class SpotifyClient
             return [];
         }
 
-        $response = $this->authedRequest()
-            ->get(self::API_BASE.'/tracks', ['ids' => implode(',', $ids)]);
-
-        if (! $response->successful()) {
-            throw new RuntimeException('Spotify tracks request failed: '.$response->body());
-        }
+        $response = $this->get('/tracks', ['ids' => implode(',', $ids)]);
 
         return $response->json('tracks', []);
     }
@@ -90,12 +86,7 @@ final class SpotifyClient
             return [];
         }
 
-        $response = $this->authedRequest()
-            ->get(self::API_BASE.'/artists', ['ids' => implode(',', $ids)]);
-
-        if (! $response->successful()) {
-            throw new RuntimeException('Spotify artists request failed: '.$response->body());
-        }
+        $response = $this->get('/artists', ['ids' => implode(',', $ids)]);
 
         return $response->json('artists', []);
     }
@@ -103,14 +94,31 @@ final class SpotifyClient
     /** @return list<array<string, mixed>> */
     public function recentlyPlayed(): array
     {
-        $response = $this->authedRequest()
-            ->get(self::API_BASE.'/me/player/recently-played', ['limit' => 50]);
-
-        if (! $response->successful()) {
-            throw new RuntimeException('Spotify recently-played request failed: '.$response->body());
-        }
+        $response = $this->get('/me/player/recently-played', ['limit' => 50]);
 
         return $response->json('items', []);
+    }
+
+    /**
+     * GET wrapper that retries once on 429, sleeping for Retry-After seconds.
+     *
+     * @param  array<string, mixed>  $query
+     */
+    private function get(string $path, array $query = []): Response
+    {
+        $response = $this->authedRequest()->get(self::API_BASE.$path, $query);
+
+        if ($response->status() === 429) {
+            $wait = max(1, (int) $response->header('Retry-After'));
+            sleep($wait);
+            $response = $this->authedRequest()->get(self::API_BASE.$path, $query);
+        }
+
+        if (! $response->successful()) {
+            throw new RuntimeException("Spotify request to {$path} failed: ".$response->body());
+        }
+
+        return $response;
     }
 
     private function authedRequest(): PendingRequest
