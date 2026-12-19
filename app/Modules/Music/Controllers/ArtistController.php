@@ -31,21 +31,26 @@ final class ArtistController extends Controller
             ->orderByDesc('plays_count')
             ->get();
 
-        $albums = $artist->albums()
+        $rawAlbums = $artist->albums()
             ->withCount(['tracks as played_tracks_count' => function ($query) {
                 $query->whereHas('plays');
             }])
             ->having('played_tracks_count', '>', 0)
-            ->get()
-            ->map(function ($album) {
-                $album->play_count = Play::join('music_tracks', 'music_plays.track_id', '=', 'music_tracks.id')
-                    ->where('music_tracks.album_id', $album->id)
-                    ->count();
+            ->get();
 
-                return $album;
-            })
-            ->sortByDesc('play_count')
-            ->values();
+        $albumPlayCounts = Play::join('music_tracks', 'music_plays.track_id', '=', 'music_tracks.id')
+            ->whereIn('music_tracks.album_id', $rawAlbums->pluck('id'))
+            ->selectRaw('music_tracks.album_id, count(*) as play_count')
+            ->groupBy('music_tracks.album_id')
+            ->pluck('play_count', 'album_id');
+
+        $albums = $rawAlbums
+            ->sortByDesc(fn ($album) => $albumPlayCounts->get($album->id, 0))
+            ->values()
+            ->map(fn ($album) => [
+                'model' => $album,
+                'play_count' => (int) $albumPlayCounts->get($album->id, 0),
+            ]);
 
         return view('music.artists.show', [
             'artist' => $artist,

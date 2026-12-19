@@ -26,4 +26,20 @@ final class Play extends Model
     {
         return $this->belongsTo(Track::class, 'track_id');
     }
+
+    public static function formatMs(int $ms): string
+    {
+        $hours = intdiv($ms, 3_600_000);
+        $minutes = intdiv($ms % 3_600_000, 60_000);
+
+        if ($hours > 0 && $minutes > 0) {
+            return "{$hours}h {$minutes}m";
+        }
+
+        if ($hours > 0) {
+            return "{$hours}h";
+        }
+
+        return "{$minutes}m";
+    }
 }

@@ -91,9 +91,10 @@ final class SyncRecentlyPlayed
             $track->save();
         }
 
-        $artistIds = collect($trackData['artists'] ?? [])
-            ->map(fn ($a) => $this->upsertArtist($a)->id)
-            ->all();
+        $artistIds = array_map(
+            fn (mixed $a) => $this->upsertArtist((array) $a)->id,
+            (array) ($trackData['artists'] ?? []),
+        );
 
         $track->artists()->sync($artistIds);
 
@@ -120,9 +121,10 @@ final class SyncRecentlyPlayed
             $album->save();
         }
 
-        $artistIds = collect($albumData['artists'] ?? [])
-            ->map(fn ($a) => $this->upsertArtist($a)->id)
-            ->all();
+        $artistIds = array_map(
+            fn (mixed $a) => $this->upsertArtist((array) $a)->id,
+            (array) ($albumData['artists'] ?? []),
+        );
 
         $album->artists()->sync($artistIds);
 

@@ -34,14 +34,23 @@
             </a>
         </div>
 
-        @if(Route::has('playstation.games.index'))
+        @if(Route::has('playstation.games.index') || Route::has('music.dashboard'))
         <div class="sidebar__nav-group">
             <div class="sidebar__nav-label">Modules</div>
+            @if(Route::has('playstation.games.index'))
             <a href="{{ route('playstation.games.index') }}"
                class="sidebar__nav-item"
                @if(request()->routeIs('playstation.*')) aria-current="page" @endif>
                 PlayStation
             </a>
+            @endif
+            @if(Route::has('music.dashboard'))
+            <a href="{{ route('music.dashboard') }}"
+               class="sidebar__nav-item"
+               @if(request()->routeIs('music.*')) aria-current="page" @endif>
+                Music
+            </a>
+            @endif
         </div>
         @endif
 
