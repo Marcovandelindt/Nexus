@@ -259,7 +259,7 @@
                                                                     <span class="ps-trophy-item__rate">{{ number_format((float) $trophy->earned_rate, 1) }}% earned</span>
                                                                 @endif
                                                                 @if($trophy->earned && $trophy->earned_at)
-                                                                    <span class="ps-trophy-item__date">{{ $trophy->earned_at->format('d M Y') }}</span>
+                                                                    <span class="ps-trophy-item__date">{{ $trophy->earned_at->format('d M Y, H:i') }}</span>
                                                                 @elseif(! $trophy->earned)
                                                                     <span class="ps-trophy-item__rate">Not earned</span>
                                                                 @endif
