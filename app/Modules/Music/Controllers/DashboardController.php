@@ -52,7 +52,7 @@ final class DashboardController extends Controller
     /** @return array<string, mixed> */
     private function weeklyStats(): array
     {
-        $since = Carbon::now()->subDays(7);
+        $since = Carbon::now()->startOfWeek();
 
         $plays = (int) Play::where('played_at', '>=', $since)->count();
 
