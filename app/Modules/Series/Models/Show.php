@@ -43,6 +43,12 @@ final class Show extends Model
         return $this->hasMany(Season::class)->orderBy('season_number');
     }
 
+    /** @return HasMany<CastMember, $this> */
+    public function castMembers(): HasMany
+    {
+        return $this->hasMany(CastMember::class)->orderBy('sort_order');
+    }
+
     /** @return HasMany<Episode, $this> */
     public function episodes(): HasMany
     {

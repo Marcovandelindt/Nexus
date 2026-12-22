@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Series\Actions;
 
+use App\Modules\Series\Models\CastMember;
 use App\Modules\Series\Models\Episode;
 use App\Modules\Series\Models\Season;
 use App\Modules\Series\Models\Show;
@@ -42,7 +43,30 @@ final class AddShow
             $this->importSeason($show, $tmdbId, (int) $seasonStub['season_number']);
         }
 
+        $this->importCast($show, $tmdbId);
+
         return $show;
+    }
+
+    private function importCast(Show $show, int $tmdbId): void
+    {
+        $cast = $this->client->aggregateCredits($tmdbId);
+
+        foreach ($cast as $order => $person) {
+            $roles = $person['roles'] ?? [];
+            $character = implode(' / ', array_filter(array_column($roles, 'character'))) ?: null;
+
+            CastMember::create([
+                'show_id' => $show->id,
+                'tmdb_person_id' => $person['id'],
+                'name' => $person['name'],
+                'original_name' => $person['original_name'],
+                'character' => $character,
+                'episode_count' => $person['total_episode_count'] ?? 0,
+                'profile_path' => $person['profile_path'] ?? null,
+                'sort_order' => $order,
+            ]);
+        }
     }
 
     private function importSeason(Show $show, int $tmdbId, int $seasonNumber): void

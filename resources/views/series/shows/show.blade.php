@@ -6,6 +6,10 @@
 
     <div class="se-show-actions">
         <a href="{{ route('series.shows.index') }}" class="btn btn--secondary btn--sm">← Back</a>
+        <form method="POST" action="{{ route('series.shows.resync', $show) }}">
+            @csrf
+            <button type="submit" class="btn btn--secondary btn--sm">Resync</button>
+        </form>
     </div>
 
     {{-- Hero --}}
@@ -34,6 +38,59 @@
             @endif
         </div>
     </div>
+
+    {{-- Cast --}}
+    @if($visibleCast->isNotEmpty())
+        <div class="se-cast-section">
+            <h2 class="se-cast-section__title">Cast</h2>
+            <div class="se-cast-grid" id="se-cast-grid">
+                @foreach($visibleCast as $member)
+                    <div class="se-cast-card">
+                        @if($member->profileUrl())
+                            <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
+                        @else
+                            <div class="se-cast-card__photo se-cast-card__photo--placeholder"></div>
+                        @endif
+                        <div class="se-cast-card__body">
+                            <span class="se-cast-card__original-name">{{ $member->original_name }}</span>
+                            @if($member->hasRomanizedName())
+                                <span class="se-cast-card__roman-name">{{ $member->name }}</span>
+                            @endif
+                            @if($member->character)
+                                <span class="se-cast-card__character">{{ $member->character }}</span>
+                            @endif
+                            <span class="se-cast-card__episodes">{{ $member->episode_count }} {{ Str::plural('ep', $member->episode_count) }}</span>
+                        </div>
+                    </div>
+                @endforeach
+
+                @foreach($hiddenCast as $member)
+                    <div class="se-cast-card" data-cast-hidden>
+                        @if($member->profileUrl())
+                            <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
+                        @else
+                            <div class="se-cast-card__photo se-cast-card__photo--placeholder"></div>
+                        @endif
+                        <div class="se-cast-card__body">
+                            <span class="se-cast-card__original-name">{{ $member->original_name }}</span>
+                            @if($member->hasRomanizedName())
+                                <span class="se-cast-card__roman-name">{{ $member->name }}</span>
+                            @endif
+                            @if($member->character)
+                                <span class="se-cast-card__character">{{ $member->character }}</span>
+                            @endif
+                            <span class="se-cast-card__episodes">{{ $member->episode_count }} {{ Str::plural('ep', $member->episode_count) }}</span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            @if($hiddenCast->isNotEmpty())
+                <button type="button" class="btn btn--secondary btn--sm se-cast-toggle" data-cast-toggle>
+                    Show all {{ $visibleCast->count() + $hiddenCast->count() }} cast members
+                </button>
+            @endif
+        </div>
+    @endif
 
     {{-- Seasons --}}
     <div class="se-seasons">

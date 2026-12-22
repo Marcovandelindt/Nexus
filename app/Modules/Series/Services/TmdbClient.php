@@ -43,6 +43,16 @@ final class TmdbClient
     }
 
     /**
+     * @return list<array<string, mixed>>
+     */
+    public function aggregateCredits(int $tmdbId): array
+    {
+        $response = $this->get("/tv/{$tmdbId}/aggregate_credits", ['language' => 'en-US']);
+
+        return $response->json('cast', []);
+    }
+
+    /**
      * @param  array<string, mixed>  $query
      */
     private function get(string $path, array $query = []): Response

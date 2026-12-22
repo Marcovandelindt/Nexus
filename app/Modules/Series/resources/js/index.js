@@ -1,3 +1,16 @@
+export function initSeriesCastToggle() {
+    const btn = document.querySelector('[data-cast-toggle]');
+    if (!btn) return;
+
+    btn.addEventListener('click', () => {
+        const hidden = document.querySelectorAll('[data-cast-hidden]');
+        for (const card of hidden) {
+            card.style.display = card.style.display === 'none' || card.style.display === '' ? 'flex' : 'none';
+        }
+        btn.hidden = true;
+    });
+}
+
 export function initSeriesWatchToggles() {
     for (const btn of document.querySelectorAll('[data-watch-toggle]')) {
         btn.addEventListener('click', () => {

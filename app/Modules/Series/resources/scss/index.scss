@@ -256,6 +256,9 @@
 // ── Show hero (detail page) ───────────────────────────────────────────────
 
 .se-show-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin-bottom: var(--space-4);
 }
 
@@ -325,6 +328,94 @@
     line-height: 1.6;
     max-width: 65ch;
     margin: 0;
+}
+
+// ── Cast ──────────────────────────────────────────────────────────────────
+
+.se-cast-section {
+    margin-bottom: var(--space-8);
+}
+
+.se-cast-section__title {
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: var(--font-size-xs);
+    margin-bottom: var(--space-4);
+}
+
+.se-cast-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.se-cast-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+
+    &[data-cast-hidden] {
+        display: none;
+    }
+}
+
+.se-cast-card__photo {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+
+    &--placeholder {
+        background-color: var(--color-surface-raised);
+    }
+}
+
+.se-cast-card__body {
+    padding: var(--space-2) var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+
+.se-cast-card__original-name {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    line-height: 1.3;
+}
+
+.se-cast-card__roman-name {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    line-height: 1.3;
+}
+
+.se-cast-card__character {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    margin-top: var(--space-1);
+    line-height: 1.3;
+}
+
+.se-cast-card__episodes {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    margin-top: auto;
+    padding-top: var(--space-1);
+}
+
+.se-cast-toggle {
+    margin-top: var(--space-2);
 }
 
 // ── Seasons ───────────────────────────────────────────────────────────────
