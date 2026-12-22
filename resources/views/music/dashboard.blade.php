@@ -10,6 +10,12 @@
 
     <div class="mu-show-actions">
         <a href="{{ route('music.import.show') }}" class="btn btn--secondary btn--sm">Import history</a>
+        @if($connected)
+            <form method="POST" action="{{ route('music.sync') }}">
+                @csrf
+                <button type="submit" class="btn btn--primary btn--sm">Sync recent plays</button>
+            </form>
+        @endif
     </div>
 
     @if(! $connected)
