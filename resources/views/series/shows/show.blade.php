@@ -1,0 +1,137 @@
+<x-layouts.app title="{{ $show->name }}">
+
+    @if(session('success'))
+        <div class="alert alert--success">{{ session('success') }}</div>
+    @endif
+
+    <div class="se-show-actions">
+        <a href="{{ route('series.shows.index') }}" class="btn btn--secondary btn--sm">← Back</a>
+    </div>
+
+    {{-- Hero --}}
+    <div class="se-hero">
+        @if($show->posterUrl('w342'))
+            <img class="se-hero__poster" src="{{ $show->posterUrl('w342') }}" alt="">
+        @else
+            <div class="se-hero__poster se-hero__poster--placeholder"></div>
+        @endif
+        <div class="se-hero__info">
+            <h1 class="se-hero__title">{{ $show->name }}</h1>
+            <div class="se-hero__meta">
+                @if($show->year()) <span>{{ $show->year() }}</span> @endif
+                @if($show->status) <span>{{ $show->status }}</span> @endif
+                @if($show->vote_average) <span>★ {{ number_format((float) $show->vote_average, 1) }}</span> @endif
+            </div>
+            @if($show->genres)
+                <div class="se-hero__genres">
+                    @foreach($show->genres as $genre)
+                        <span class="se-genre-tag">{{ $genre }}</span>
+                    @endforeach
+                </div>
+            @endif
+            @if($show->overview)
+                <p class="se-hero__overview">{{ $show->overview }}</p>
+            @endif
+        </div>
+    </div>
+
+    {{-- Seasons --}}
+    <div class="se-seasons">
+        @foreach($show->seasons as $season)
+            <div class="card se-season" data-component="disclosure">
+                <div class="card__header se-season__header">
+                    <button
+                        type="button"
+                        class="se-season__trigger"
+                        data-disclosure-trigger
+                        aria-expanded="false"
+                    >
+                        <span class="se-season__name">{{ $season->name }}</span>
+                        <span class="se-season__meta">
+                            {{ $season->episodes->count() }} {{ Str::plural('episode', $season->episodes->count()) }}
+                            @if($season->air_date) · {{ $season->air_date->format('Y') }} @endif
+                        </span>
+                    </button>
+                </div>
+                <div data-disclosure-content>
+                    <ul class="se-episode-list">
+                        @foreach($season->episodes as $episode)
+                            <li class="se-episode" id="episode-{{ $episode->id }}">
+                                <div class="se-episode__row">
+                                    <span class="se-episode__num">{{ $episode->episode_number }}</span>
+                                    <div class="se-episode__info">
+                                        <span class="se-episode__title">{{ $episode->name }}</span>
+                                        @if($episode->air_date)
+                                            <span class="se-episode__date">{{ $episode->air_date->format('d M Y') }}</span>
+                                        @endif
+                                        @if($episode->overview)
+                                            <p class="se-episode__overview">{{ $episode->overview }}</p>
+                                        @endif
+                                    </div>
+                                    <div class="se-episode__actions">
+                                        @if($episode->watches->isNotEmpty())
+                                            <span class="se-episode__watch-count">{{ $episode->watches->count() }}×</span>
+                                        @endif
+                                        <button
+                                            type="button"
+                                            class="btn btn--secondary btn--sm"
+                                            data-watch-toggle
+                                            data-target="watch-form-{{ $episode->id }}"
+                                            aria-expanded="false"
+                                        >
+                                            Mark watched
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {{-- Watch form --}}
+                                <div id="watch-form-{{ $episode->id }}" class="se-watch-form" hidden>
+                                    <form method="POST" action="{{ route('series.watches.store', $episode) }}">
+                                        @csrf
+                                        <div class="se-watch-form__fields">
+                                            <select
+                                                name="precision"
+                                                class="se-watch-form__select"
+                                                data-watch-precision
+                                            >
+                                                <option value="ever">Ooit</option>
+                                                <option value="year">Jaar</option>
+                                                <option value="month">Maand &amp; jaar</option>
+                                                <option value="date">Specifieke datum</option>
+                                            </select>
+                                            <input
+                                                type="date"
+                                                name="watched_date"
+                                                class="se-watch-form__date"
+                                                data-watch-date
+                                                hidden
+                                            >
+                                            <button type="submit" class="btn btn--primary btn--sm">Save</button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                {{-- Existing watches --}}
+                                @if($episode->watches->isNotEmpty())
+                                    <ul class="se-watch-list">
+                                        @foreach($episode->watches as $watch)
+                                            <li class="se-watch-record">
+                                                <span class="se-watch-record__date">{{ $watch->formattedDate() }}</span>
+                                                <form method="POST" action="{{ route('series.watches.destroy', $watch) }}">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="se-watch-record__delete">×</button>
+                                                </form>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+</x-layouts.app>

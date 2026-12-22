@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Modules\Music\Providers\MusicServiceProvider;
 use App\Modules\News\Providers\NewsServiceProvider;
 use App\Modules\PlayStation\Providers\PlayStationServiceProvider;
+use App\Modules\Series\Providers\SeriesServiceProvider;
 
 return [
     // Register modules here. Each entry requires:
@@ -37,6 +38,13 @@ return [
         'provider' => NewsServiceProvider::class,
         'installed' => true,
         'enabled' => env('MODULE_NEWS_ENABLED', true),
+        'depends_on' => [],
+    ],
+
+    'series' => [
+        'provider' => SeriesServiceProvider::class,
+        'installed' => true,
+        'enabled' => env('MODULE_SERIES_ENABLED', true),
         'depends_on' => [],
     ],
 ];

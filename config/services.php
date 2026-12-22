@@ -42,6 +42,10 @@ return [
         'client_secret' => env('SPOTIFY_CLIENT_SECRET'),
     ],
 
+    'tmdb' => [
+        'api_key' => env('TMDB_API_KEY'),
+    ],
+
     'psn' => [
         'npsso' => env('PSN_NPSSO'),
         'client_id' => env('PSN_CLIENT_ID', '09515159-7237-4370-9b40-3806e67c0891'),

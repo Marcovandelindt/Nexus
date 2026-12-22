@@ -34,7 +34,7 @@
             </a>
         </div>
 
-        @if(Route::has('playstation.games.index') || Route::has('music.dashboard') || Route::has('news.dashboard'))
+        @if(Route::has('playstation.games.index') || Route::has('music.dashboard') || Route::has('news.dashboard') || Route::has('series.shows.index'))
         <div class="sidebar__nav-group">
             <div class="sidebar__nav-label">Modules</div>
             @if(Route::has('playstation.games.index'))
@@ -56,6 +56,13 @@
                class="sidebar__nav-item"
                @if(request()->routeIs('news.*')) aria-current="page" @endif>
                 News
+            </a>
+            @endif
+            @if(Route::has('series.shows.index'))
+            <a href="{{ route('series.shows.index') }}"
+               class="sidebar__nav-item"
+               @if(request()->routeIs('series.*')) aria-current="page" @endif>
+                Series
             </a>
             @endif
         </div>

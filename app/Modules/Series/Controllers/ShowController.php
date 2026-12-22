@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Series\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Series\Models\Show;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+
+final class ShowController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $search = $request->string('q')->toString();
+
+        $shows = Show::when(
+            $search !== '',
+            fn ($query) => $query->whereIlike('name', "%{$search}%"),
+        )
+            ->withCount('episodes')
+            ->orderBy('name')
+            ->paginate(24)
+            ->withQueryString();
+
+        return view('series.shows.index', compact('shows', 'search'));
+    }
+
+    public function show(Show $show): View
+    {
+        $show->load(['seasons.episodes.watches']);
+
+        return view('series.shows.show', compact('show'));
+    }
+}
