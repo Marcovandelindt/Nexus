@@ -39,6 +39,7 @@ final class WatchController extends Controller
     public function destroy(Watch $watch): RedirectResponse
     {
         $watch->load('episode');
+        $watch->delete();
 
         return redirect()->back()->withFragment('episode-'.$watch->episode->id);
     }
