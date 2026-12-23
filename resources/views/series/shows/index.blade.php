@@ -29,11 +29,13 @@
         <div class="se-show-grid">
             @foreach($shows as $show)
                 <a href="{{ route('series.shows.show', $show) }}" class="se-show-card">
-                    @if($show->posterUrl())
-                        <img class="se-show-card__poster" src="{{ $show->posterUrl() }}" alt="" loading="lazy">
-                    @else
-                        <div class="se-show-card__poster se-show-card__poster--placeholder"></div>
-                    @endif
+                    <div class="se-show-card__poster-wrap">
+                        @if($show->posterUrl())
+                            <img class="se-show-card__poster" src="{{ $show->posterUrl() }}" alt="" loading="lazy">
+                        @else
+                            <div class="se-show-card__poster se-show-card__poster--placeholder"></div>
+                        @endif
+                    </div>
                     <div class="se-show-card__body">
                         <span class="se-show-card__title">{{ $show->name }}</span>
                         <span class="se-show-card__meta">

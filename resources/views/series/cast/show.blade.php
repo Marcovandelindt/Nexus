@@ -24,11 +24,13 @@
     <div class="se-person-shows">
         @foreach($appearances as $appearance)
             <a href="{{ route('series.shows.show', $appearance->show) }}" class="se-person-show-card">
-                @if($appearance->show->posterUrl('w185'))
-                    <img class="se-person-show-card__poster" src="{{ $appearance->show->posterUrl('w185') }}" alt="" loading="lazy">
-                @else
-                    <div class="se-person-show-card__poster se-person-show-card__poster--placeholder"></div>
-                @endif
+                <div class="se-person-show-card__poster-wrap">
+                    @if($appearance->show->posterUrl('w185'))
+                        <img class="se-person-show-card__poster" src="{{ $appearance->show->posterUrl('w185') }}" alt="" loading="lazy">
+                    @else
+                        <div class="se-person-show-card__poster se-person-show-card__poster--placeholder"></div>
+                    @endif
+                </div>
                 <div class="se-person-show-card__body">
                     <span class="se-person-show-card__title">{{ $appearance->show->name }}</span>
                     @if($appearance->character)

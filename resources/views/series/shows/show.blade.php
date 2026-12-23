@@ -46,11 +46,13 @@
             <div class="se-cast-grid" id="se-cast-grid">
                 @foreach($visibleCast as $member)
                     <a href="{{ route('series.cast.show', $member->tmdb_person_id) }}" class="se-cast-card">
-                        @if($member->profileUrl())
-                            <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
-                        @else
-                            <div class="se-cast-card__photo se-cast-card__photo--placeholder"></div>
-                        @endif
+                        <div class="se-cast-card__photo-wrap">
+                            @if($member->profileUrl())
+                                <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
+                            @else
+                                <div class="se-cast-card__photo se-cast-card__photo--placeholder"></div>
+                            @endif
+                        </div>
                         <div class="se-cast-card__body">
                             <span class="se-cast-card__original-name">{{ $member->original_name }}</span>
                             @if($member->hasRomanizedName())
@@ -66,11 +68,13 @@
 
                 @foreach($hiddenCast as $member)
                     <a href="{{ route('series.cast.show', $member->tmdb_person_id) }}" class="se-cast-card" data-cast-hidden>
-                        @if($member->profileUrl())
-                            <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
-                        @else
-                            <div class="se-cast-card__photo se-cast-card__photo--placeholder"></div>
-                        @endif
+                        <div class="se-cast-card__photo-wrap">
+                            @if($member->profileUrl())
+                                <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
+                            @else
+                                <div class="se-cast-card__photo se-cast-card__photo--placeholder"></div>
+                            @endif
+                        </div>
                         <div class="se-cast-card__body">
                             <span class="se-cast-card__original-name">{{ $member->original_name }}</span>
                             @if($member->hasRomanizedName())
