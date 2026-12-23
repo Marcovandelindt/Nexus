@@ -13,7 +13,8 @@ Common commands:
 - `ddev exec bash -c 'vendor/bin/pest'` — run tests
 - `ddev exec bash -c 'vendor/bin/phpstan analyse --memory-limit=512M'` — static analysis
 - `ddev exec bash -c 'vendor/bin/pint'` — code formatting
-- `ddev exec bash -c 'npm run build'` — build assets
+- `wsl bash -c "source ~/.nvm/nvm.sh && cd /mnt/c/Users/Marco/Documents/Projects/Nexus && node node_modules/vite/bin/vite.js build"` — build assets (run directly in WSL, not via DDEV, to avoid Mutagen sync lag)
+- Append `--watch` to the build command above to auto-rebuild on SCSS/JS changes during development
 
 The site is available at https://nexus.ddev.site.
 
