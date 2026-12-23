@@ -597,3 +597,196 @@
         color: var(--color-danger);
     }
 }
+
+// ── Stats page ────────────────────────────────────────────────────────────
+
+.se-stats-years {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+}
+
+.se-stats-years__pill {
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    transition: border-color var(--transition-fast), color var(--transition-fast);
+
+    &:hover {
+        border-color: var(--color-primary);
+        color: var(--color-text-primary);
+    }
+
+    &--active {
+        background-color: rgb(99 102 241 / 0.1);
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+}
+
+.se-stats-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.se-stat-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    box-shadow: var(--shadow-card);
+}
+
+.se-stat-card__value {
+    font-size: var(--font-size-2xl);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--color-text-primary);
+    line-height: 1;
+}
+
+.se-stat-card__unit {
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    color: var(--color-text-muted);
+    margin-left: 1px;
+}
+
+.se-stat-card__label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.se-stats-section {
+    margin-bottom: var(--space-6);
+}
+
+.se-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+    margin-bottom: var(--space-6);
+}
+
+.se-stats-empty {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+// ── Bar chart ─────────────────────────────────────────────────────────────
+
+.se-bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.se-bar-chart__row {
+    display: grid;
+    grid-template-columns: 3rem 1fr 2.5rem;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.se-bar-chart__label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.se-bar-chart__track {
+    height: 0.5rem;
+    background-color: var(--color-surface-raised);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.se-bar-chart__bar {
+    height: 100%;
+    background-color: var(--color-primary);
+    border-radius: 999px;
+    min-width: 2px;
+    transition: width var(--transition-fast);
+}
+
+.se-bar-chart__count {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+// ── Top shows list ────────────────────────────────────────────────────────
+
+.se-top-shows {
+    list-style: none;
+}
+
+.se-top-show {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.se-top-show__rank {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 1rem;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.se-top-show__poster {
+    width: 2rem;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+
+    &--placeholder {
+        background-color: var(--color-surface-raised);
+        border: 1px solid var(--color-border);
+    }
+}
+
+.se-top-show__name {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &:hover {
+        color: var(--color-primary);
+    }
+}
+
+.se-top-show__count {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}

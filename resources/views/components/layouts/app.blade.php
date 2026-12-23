@@ -64,6 +64,13 @@
                @if(request()->routeIs('series.*')) aria-current="page" @endif>
                 Series
             </a>
+            @if(Route::has('series.stats'))
+            <a href="{{ route('series.stats') }}"
+               class="sidebar__nav-item sidebar__nav-item--sub"
+               @if(request()->routeIs('series.stats')) aria-current="page" @endif>
+                Stats
+            </a>
+            @endif
             @endif
         </div>
         @endif
