@@ -31,6 +31,10 @@ final class ShowController extends Controller
     {
         $show->load(['seasons.episodes.watches']);
 
-        return view('series.shows.show', compact('show'));
+        $cast = $show->castMembers()->get();
+        $visibleCast = $cast->take(20);
+        $hiddenCast = $cast->skip(20);
+
+        return view('series.shows.show', compact('show', 'visibleCast', 'hiddenCast'));
     }
 }
