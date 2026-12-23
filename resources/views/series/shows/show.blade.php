@@ -45,7 +45,7 @@
             <h2 class="se-cast-section__title">Cast</h2>
             <div class="se-cast-grid" id="se-cast-grid">
                 @foreach($visibleCast as $member)
-                    <div class="se-cast-card">
+                    <a href="{{ route('series.cast.show', $member->tmdb_person_id) }}" class="se-cast-card">
                         @if($member->profileUrl())
                             <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
                         @else
@@ -61,11 +61,11 @@
                             @endif
                             <span class="se-cast-card__episodes">{{ $member->episode_count }} {{ Str::plural('ep', $member->episode_count) }}</span>
                         </div>
-                    </div>
+                    </a>
                 @endforeach
 
                 @foreach($hiddenCast as $member)
-                    <div class="se-cast-card" data-cast-hidden>
+                    <a href="{{ route('series.cast.show', $member->tmdb_person_id) }}" class="se-cast-card" data-cast-hidden>
                         @if($member->profileUrl())
                             <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
                         @else
@@ -81,7 +81,7 @@
                             @endif
                             <span class="se-cast-card__episodes">{{ $member->episode_count }} {{ Str::plural('ep', $member->episode_count) }}</span>
                         </div>
-                    </div>
+                    </a>
                 @endforeach
             </div>
             @if($hiddenCast->isNotEmpty())
