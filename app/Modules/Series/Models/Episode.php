@@ -21,6 +21,7 @@ final class Episode extends Model
         'overview',
         'air_date',
         'still_path',
+        'runtime',
     ];
 
     /** @var array<string, string> */

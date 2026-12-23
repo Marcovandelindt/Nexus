@@ -62,6 +62,7 @@ final class ResyncShow
                 'overview' => $ep['overview'] ?? null,
                 'air_date' => $ep['air_date'] ?: null,
                 'still_path' => $ep['still_path'] ?? null,
+                'runtime' => $ep['runtime'] ?: null,
             ])->save();
         }
     }
