@@ -123,8 +123,12 @@
                                     <span class="se-episode__num">{{ $episode->episode_number }}</span>
                                     <div class="se-episode__info">
                                         <span class="se-episode__title">{{ $episode->name }}</span>
-                                        @if($episode->air_date)
-                                            <span class="se-episode__date">{{ $episode->air_date->format('d M Y') }}</span>
+                                        @if($episode->air_date || $episode->formattedRuntime())
+                                            <span class="se-episode__date">
+                                                @if($episode->air_date){{ $episode->air_date->format('d M Y') }}@endif
+                                                @if($episode->air_date && $episode->formattedRuntime()) · @endif
+                                                @if($episode->formattedRuntime()){{ $episode->formattedRuntime() }}@endif
+                                            </span>
                                         @endif
                                         @if($episode->overview)
                                             <p class="se-episode__overview">{{ $episode->overview }}</p>

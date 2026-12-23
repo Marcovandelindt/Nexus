@@ -52,6 +52,22 @@ final class Episode extends Model
         return $this->watches()->exists();
     }
 
+    public function formattedRuntime(): ?string
+    {
+        if ($this->runtime === null) {
+            return null;
+        }
+
+        if ($this->runtime < 60) {
+            return $this->runtime.'m';
+        }
+
+        $hours = intdiv($this->runtime, 60);
+        $minutes = $this->runtime % 60;
+
+        return $minutes > 0 ? "{$hours}h {$minutes}m" : "{$hours}h";
+    }
+
     public function stillUrl(string $size = 'w300'): ?string
     {
         if ($this->still_path === null) {
