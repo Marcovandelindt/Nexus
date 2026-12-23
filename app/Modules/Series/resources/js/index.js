@@ -38,7 +38,7 @@ export function initSeriesWatchModal() {
     function openModal() {
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
-        select.focus();
+        dateInput.focus();
     }
 
     function closeModal() {
