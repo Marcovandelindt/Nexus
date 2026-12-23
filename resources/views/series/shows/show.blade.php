@@ -93,7 +93,7 @@
     @endif
 
     {{-- Seasons --}}
-    <div class="se-seasons">
+    <div class="se-seasons" data-show-id="{{ $show->id }}">
         @foreach($show->seasons as $season)
             <div class="card se-season" data-component="disclosure">
                 <div class="card__header se-season__header">
@@ -101,6 +101,7 @@
                         type="button"
                         class="se-season__trigger"
                         data-disclosure-trigger
+                        data-season-id="{{ $season->id }}"
                         aria-expanded="false"
                     >
                         <span class="se-season__name">{{ $season->name }}</span>
@@ -132,40 +133,13 @@
                                         <button
                                             type="button"
                                             class="btn btn--secondary btn--sm"
-                                            data-watch-toggle
-                                            data-target="watch-form-{{ $episode->id }}"
-                                            aria-expanded="false"
+                                            data-watch-episode
+                                            data-episode-title="S{{ $season->season_number }}E{{ $episode->episode_number }} — {{ $episode->name }}"
+                                            data-watch-url="{{ route('series.watches.store', $episode) }}"
                                         >
                                             Mark watched
                                         </button>
                                     </div>
-                                </div>
-
-                                {{-- Watch form --}}
-                                <div id="watch-form-{{ $episode->id }}" class="se-watch-form" hidden>
-                                    <form method="POST" action="{{ route('series.watches.store', $episode) }}">
-                                        @csrf
-                                        <div class="se-watch-form__fields">
-                                            <select
-                                                name="precision"
-                                                class="se-watch-form__select"
-                                                data-watch-precision
-                                            >
-                                                <option value="ever">Ooit</option>
-                                                <option value="year">Jaar</option>
-                                                <option value="month">Maand &amp; jaar</option>
-                                                <option value="date">Specifieke datum</option>
-                                            </select>
-                                            <input
-                                                type="date"
-                                                name="watched_date"
-                                                class="se-watch-form__date"
-                                                data-watch-date
-                                                hidden
-                                            >
-                                            <button type="submit" class="btn btn--primary btn--sm">Save</button>
-                                        </div>
-                                    </form>
                                 </div>
 
                                 {{-- Existing watches --}}
@@ -189,6 +163,41 @@
                 </div>
             </div>
         @endforeach
+    </div>
+
+    {{-- Watch modal --}}
+    <div
+        class="modal-backdrop"
+        id="se-watch-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+        aria-labelledby="se-watch-modal-title"
+    >
+        <div class="modal se-watch-modal">
+            <div class="modal__header">
+                <h2 class="modal__title" id="se-watch-modal-title"></h2>
+                <button type="button" class="modal__close" aria-label="Close" data-modal-close>&times;</button>
+            </div>
+            <form id="se-watch-modal-form" method="POST" action="">
+                @csrf
+                <div class="se-watch-form__fields">
+                    <select name="precision" class="se-watch-form__select" data-watch-precision>
+                        <option value="ever">Ooit</option>
+                        <option value="year">Jaar</option>
+                        <option value="month">Maand &amp; jaar</option>
+                        <option value="date" selected>Specifieke datum</option>
+                    </select>
+                    <input
+                        type="date"
+                        name="watched_date"
+                        class="se-watch-form__date"
+                        data-watch-date
+                    >
+                    <button type="submit" class="btn btn--primary btn--sm">Save</button>
+                </div>
+            </form>
+        </div>
     </div>
 
 </x-layouts.app>

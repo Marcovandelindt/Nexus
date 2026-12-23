@@ -530,12 +530,10 @@
     font-variant-numeric: tabular-nums;
 }
 
-// ── Watch form ────────────────────────────────────────────────────────────
+// ── Watch modal ───────────────────────────────────────────────────────────
 
-.se-watch-form {
-    padding: var(--space-3) var(--space-6);
-    background-color: var(--color-surface-raised);
-    border-top: 1px solid var(--color-border);
+.se-watch-modal {
+    width: min(420px, 100%);
 }
 
 .se-watch-form__fields {
@@ -564,7 +562,7 @@
 
 .se-watch-list {
     list-style: none;
-    padding: var(--space-2) var(--space-6);
+    padding: var(--space-2) var(--space-6) var(--space-4) calc(var(--space-6) + 1.5rem + var(--space-4));
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);

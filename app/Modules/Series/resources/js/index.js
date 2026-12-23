@@ -11,40 +11,93 @@ export function initSeriesCastToggle() {
     });
 }
 
-export function initSeriesWatchToggles() {
-    for (const btn of document.querySelectorAll('[data-watch-toggle]')) {
+export function initSeriesWatchModal() {
+    const modal = document.getElementById('se-watch-modal');
+    if (!modal) return;
+
+    const titleEl = modal.querySelector('#se-watch-modal-title');
+    const form = modal.querySelector('#se-watch-modal-form');
+    const select = modal.querySelector('[data-watch-precision]');
+    const dateInput = modal.querySelector('[data-watch-date]');
+
+    function updateDateInput() {
+        dateInput.hidden = select.value === 'ever';
+        dateInput.required = select.value !== 'ever';
+        if (select.value === 'month') {
+            dateInput.type = 'month';
+        } else if (select.value === 'year') {
+            dateInput.type = 'number';
+            dateInput.min = '1900';
+            dateInput.max = new Date().getFullYear().toString();
+            dateInput.placeholder = 'YYYY';
+        } else {
+            dateInput.type = 'date';
+        }
+    }
+
+    function openModal() {
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        select.focus();
+    }
+
+    function closeModal() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    select.addEventListener('change', updateDateInput);
+
+    for (const btn of document.querySelectorAll('[data-watch-episode]')) {
         btn.addEventListener('click', () => {
-            const form = document.getElementById(btn.dataset.target);
-            if (!form) return;
-            form.hidden = !form.hidden;
-            btn.setAttribute('aria-expanded', String(!form.hidden));
+            titleEl.textContent = btn.dataset.episodeTitle;
+            form.action = btn.dataset.watchUrl;
+            select.value = 'date';
+            dateInput.hidden = false;
+            dateInput.required = true;
+            dateInput.value = '';
+            dateInput.type = 'date';
+            openModal();
         });
     }
+
+    for (const btn of modal.querySelectorAll('[data-modal-close]')) {
+        btn.addEventListener('click', closeModal);
+    }
+
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+    });
 }
 
-export function initSeriesWatchPrecision() {
-    for (const select of document.querySelectorAll('[data-watch-precision]')) {
-        const form = select.closest('.se-watch-form__fields');
-        const dateInput = form?.querySelector('[data-watch-date]');
-        if (!dateInput) continue;
+export function initSeriesSeasonPersistence() {
+    const container = document.querySelector('[data-show-id]');
+    if (!container) return;
 
-        const update = () => {
-            dateInput.hidden = select.value === 'ever';
-            dateInput.required = select.value !== 'ever';
+    const storageKey = `se-seasons-${container.dataset.showId}`;
+    const openIds = new Set(JSON.parse(localStorage.getItem(storageKey) ?? '[]'));
 
-            if (select.value === 'month') {
-                dateInput.type = 'month';
-            } else if (select.value === 'year') {
-                dateInput.type = 'number';
-                dateInput.min = '1900';
-                dateInput.max = new Date().getFullYear().toString();
-                dateInput.placeholder = 'YYYY';
+    for (const trigger of document.querySelectorAll('[data-season-id]')) {
+        const seasonId = trigger.dataset.seasonId;
+        const content = trigger.closest('[data-component="disclosure"]')?.querySelector('[data-disclosure-content]');
+        if (!content) continue;
+
+        if (openIds.has(seasonId)) {
+            trigger.setAttribute('aria-expanded', 'true');
+            content.classList.remove('is-collapsed');
+        }
+
+        trigger.addEventListener('click', () => {
+            const isNowOpen = trigger.getAttribute('aria-expanded') === 'true';
+            if (isNowOpen) {
+                openIds.add(seasonId);
             } else {
-                dateInput.type = 'date';
+                openIds.delete(seasonId);
             }
-        };
-
-        select.addEventListener('change', update);
+            localStorage.setItem(storageKey, JSON.stringify([...openIds]));
+        });
     }
 }
 
