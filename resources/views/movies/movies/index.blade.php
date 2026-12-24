@@ -75,7 +75,9 @@
                     <div class="mv-movie-card__body">
                         <span class="mv-movie-card__title">{{ $movie->name }}</span>
                         <span class="mv-movie-card__meta">
-                            @if($movie->year()) {{ $movie->year() }}@if($movie->runtime) · @endif@endif
+                            @if($movie->year())
+                                {{ $movie->year() }}@if($movie->runtime) · @endif
+                            @endif
                             @if($movie->runtime)
                                 @php
                                     $h = intdiv($movie->runtime, 60);
