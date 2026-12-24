@@ -75,16 +75,13 @@
                     <div class="mv-movie-card__body">
                         <span class="mv-movie-card__title">{{ $movie->name }}</span>
                         <span class="mv-movie-card__meta">
-                            @if($movie->year())
-                                {{ $movie->year() }}@if($movie->runtime) · @endif
-                            @endif
-                            @if($movie->runtime)
-                                @php
-                                    $h = intdiv($movie->runtime, 60);
-                                    $m = $movie->runtime % 60;
-                                @endphp
-                                {{ $h > 0 ? $h.'h ' : '' }}{{ $m > 0 ? $m.'m' : '' }}
-                            @endif
+                            @php
+                                $metaParts = array_filter([
+                                    $movie->year(),
+                                    $movie->formattedRuntime(),
+                                ]);
+                            @endphp
+                            {{ implode(' · ', $metaParts) }}
                         </span>
                         @if($movie->status)
                             <span class="mv-movie-card__status">{{ $movie->status }}</span>
