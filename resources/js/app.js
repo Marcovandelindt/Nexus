@@ -13,7 +13,7 @@ import { initBackToTop } from './components/back-to-top.js';
 import { initModal } from './components/modal.js';
 import { initTabs } from './components/tabs.js';
 import { initSyncModal, initGamePlaytimeChart, initTrophyProgressBars } from '../../app/Modules/PlayStation/resources/js/index.js';
-import { initSeriesCastToggle, initSeriesWatchModal, initSeriesSeasonPersistence, initSeriesSearchModal } from '../../app/Modules/Series/resources/js/index.js';
+import { initSeriesSlideshow, initSeriesCastToggle, initSeriesWatchModal, initSeriesSeasonPersistence, initSeriesSearchModal } from '../../app/Modules/Series/resources/js/index.js';
 
 const initialized = new WeakSet();
 
@@ -57,6 +57,7 @@ function bootstrap() {
 document.addEventListener('DOMContentLoaded', () => {
     bootstrap();
     initBackToTop();
+    initSeriesSlideshow();
     initTrophyProgressBars();
     initSeriesCastToggle();
     initSeriesWatchModal();

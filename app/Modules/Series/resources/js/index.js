@@ -1,3 +1,36 @@
+const SLIDE_INTERVAL = 5000;
+const SLIDE_TRANSITION = 700;
+
+export function initSeriesSlideshow() {
+    const container = document.querySelector('[data-component="se-slideshow"]');
+    if (!container) return;
+
+    const slides = container.querySelectorAll('[data-slide]');
+    if (slides.length <= 1) return;
+
+    let current = 0;
+    let paused = false;
+
+    function goTo(index) {
+        slides[current].classList.remove('is-active');
+        slides[current].setAttribute('aria-hidden', 'true');
+        slides[current].tabIndex = -1;
+
+        current = (index + slides.length) % slides.length;
+
+        slides[current].classList.add('is-active');
+        slides[current].setAttribute('aria-hidden', 'false');
+        slides[current].tabIndex = 0;
+    }
+
+    container.addEventListener('mouseenter', () => { paused = true; });
+    container.addEventListener('mouseleave', () => { paused = false; });
+
+    setInterval(() => {
+        if (!paused) goTo(current + 1);
+    }, SLIDE_INTERVAL);
+}
+
 export function initSeriesCastToggle() {
     const btn = document.querySelector('[data-cast-toggle]');
     if (!btn) return;

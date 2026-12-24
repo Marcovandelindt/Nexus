@@ -4,6 +4,28 @@
         <div class="alert alert--success">{{ session('success') }}</div>
     @endif
 
+    @if($slideshowShows->count() > 1)
+    <div class="se-slideshow" data-component="se-slideshow">
+        @foreach($slideshowShows as $show)
+        <a
+            href="{{ route('series.shows.show', $show) }}"
+            class="se-slide{{ $loop->first ? ' is-active' : '' }}"
+            aria-hidden="{{ $loop->first ? 'false' : 'true' }}"
+            tabindex="{{ $loop->first ? '0' : '-1' }}"
+            data-slide
+        >
+            <img class="se-slide__bg" src="{{ $show->backdropUrl('w1280') }}" alt="" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+            <div class="se-slide__overlay">
+                <span class="se-slide__title">{{ $show->name }}</span>
+                @if($show->year())
+                    <span class="se-slide__year">{{ $show->year() }}</span>
+                @endif
+            </div>
+        </a>
+        @endforeach
+    </div>
+    @endif
+
     <div class="se-filter-bar">
         <form method="GET" action="{{ route('series.shows.index') }}" class="se-filter-bar__search-form">
             <input

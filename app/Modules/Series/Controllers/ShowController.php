@@ -24,7 +24,12 @@ final class ShowController extends Controller
             ->paginate(24)
             ->withQueryString();
 
-        return view('series.shows.index', compact('shows', 'search'));
+        $slideshowShows = Show::whereNotNull('backdrop_path')
+            ->select(['ulid', 'name', 'backdrop_path', 'first_air_date'])
+            ->inRandomOrder()
+            ->get();
+
+        return view('series.shows.index', compact('shows', 'search', 'slideshowShows'));
     }
 
     public function show(Show $show): View
