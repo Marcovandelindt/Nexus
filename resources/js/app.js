@@ -9,6 +9,7 @@
  */
 
 import { initDisclosure } from './components/disclosure.js';
+import { initBackToTop } from './components/back-to-top.js';
 import { initModal } from './components/modal.js';
 import { initTabs } from './components/tabs.js';
 import { initSyncModal, initGamePlaytimeChart, initTrophyProgressBars } from '../../app/Modules/PlayStation/resources/js/index.js';
@@ -55,6 +56,7 @@ function bootstrap() {
 
 document.addEventListener('DOMContentLoaded', () => {
     bootstrap();
+    initBackToTop();
     initTrophyProgressBars();
     initSeriesCastToggle();
     initSeriesWatchModal();
