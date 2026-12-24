@@ -16,10 +16,27 @@
         >
             <img class="se-slide__bg" src="{{ $show->backdropUrl('w1280') }}" alt="" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
             <div class="se-slide__overlay">
+                @php
+                    $isComplete = $show->total_episodes > 0 && $show->watched_episodes >= $show->total_episodes;
+                    $isWatching = !$isComplete && $show->watched_episodes > 0;
+                    $genres = array_slice($show->genres ?? [], 0, 3);
+                @endphp
+                <div class="se-slide__badges">
+                    @if($isComplete)
+                        <span class="se-slide__badge se-slide__badge--complete">Completed</span>
+                    @elseif($isWatching)
+                        <span class="se-slide__badge se-slide__badge--watching">Watching</span>
+                    @endif
+                </div>
                 <span class="se-slide__title">{{ $show->name }}</span>
-                @if($show->year())
-                    <span class="se-slide__year">{{ $show->year() }}</span>
-                @endif
+                <div class="se-slide__sub">
+                    @if(count($genres) > 0)
+                        <span>{{ implode(' · ', $genres) }}</span>
+                    @endif
+                    @if($show->last_watched_at)
+                        <span>Last watched {{ \Carbon\Carbon::parse($show->last_watched_at)->format('M Y') }}</span>
+                    @endif
+                </div>
             </div>
         </a>
         @endforeach
