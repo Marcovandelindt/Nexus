@@ -14,6 +14,7 @@ import { initModal } from './components/modal.js';
 import { initTabs } from './components/tabs.js';
 import { initSyncModal, initGamePlaytimeChart, initTrophyProgressBars } from '../../app/Modules/PlayStation/resources/js/index.js';
 import { initSeriesSlideshow, initSeriesCastToggle, initSeriesWatchModal, initSeriesSeasonPersistence, initSeriesSearchModal } from '../../app/Modules/Series/resources/js/index.js';
+import { initMoviesSlideshow, initMoviesCastToggle, initMoviesWatchModal, initMoviesSearchModal } from '../../app/Modules/Movies/resources/js/index.js';
 
 const initialized = new WeakSet();
 
@@ -63,4 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initSeriesWatchModal();
     initSeriesSeasonPersistence();
     initSeriesSearchModal();
+    initMoviesSlideshow();
+    initMoviesCastToggle();
+    initMoviesWatchModal();
+    initMoviesSearchModal();
 });

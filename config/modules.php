@@ -47,4 +47,11 @@ return [
         'enabled' => env('MODULE_SERIES_ENABLED', true),
         'depends_on' => [],
     ],
+
+    'movies' => [
+        'provider' => \App\Modules\Movies\Providers\MoviesServiceProvider::class,
+        'installed' => true,
+        'enabled' => env('MODULE_MOVIES_ENABLED', true),
+        'depends_on' => [],
+    ],
 ];

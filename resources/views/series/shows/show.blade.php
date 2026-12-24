@@ -45,7 +45,7 @@
             <h2 class="se-cast-section__title">Cast</h2>
             <div class="se-cast-grid" id="se-cast-grid">
                 @foreach($visibleCast as $member)
-                    <a href="{{ route('series.cast.show', $member->tmdb_person_id) }}" class="se-cast-card">
+                    <a href="{{ route('people.show', $member->tmdb_person_id) }}" class="se-cast-card">
                         <div class="se-cast-card__photo-wrap">
                             @if($member->profileUrl())
                                 <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
@@ -67,7 +67,7 @@
                 @endforeach
 
                 @foreach($hiddenCast as $member)
-                    <a href="{{ route('series.cast.show', $member->tmdb_person_id) }}" class="se-cast-card" data-cast-hidden>
+                    <a href="{{ route('people.show', $member->tmdb_person_id) }}" class="se-cast-card" data-cast-hidden>
                         <div class="se-cast-card__photo-wrap">
                             @if($member->profileUrl())
                                 <img class="se-cast-card__photo" src="{{ $member->profileUrl() }}" alt="" loading="lazy">
