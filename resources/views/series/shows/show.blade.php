@@ -10,6 +10,15 @@
             @csrf
             <button type="submit" class="btn btn--secondary btn--sm">Resync</button>
         </form>
+        <form method="POST" action="{{ route('series.shows.destroy', $show) }}">
+            @csrf
+            @method('DELETE')
+            <button
+                type="submit"
+                class="btn btn--danger btn--sm"
+                data-confirm="Remove &quot;{{ $show->name }}&quot; and all its watch history?"
+            >Delete</button>
+        </form>
     </div>
 
     {{-- Hero --}}

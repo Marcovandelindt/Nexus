@@ -55,6 +55,13 @@ function bootstrap() {
     }
 }
 
+document.addEventListener('submit', (e) => {
+    const msg = e.submitter?.dataset.confirm;
+    if (msg && !window.confirm(msg)) {
+        e.preventDefault();
+    }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     bootstrap();
     initBackToTop();

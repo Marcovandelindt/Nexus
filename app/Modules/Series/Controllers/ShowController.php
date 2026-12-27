@@ -7,6 +7,7 @@ namespace App\Modules\Series\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Series\Models\Show;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -57,6 +58,14 @@ final class ShowController extends Controller
             ->get();
 
         return view('series.shows.index', compact('shows', 'search', 'slideshowShows'));
+    }
+
+    public function destroy(Show $show): RedirectResponse
+    {
+        $show->delete();
+
+        return redirect()->route('series.shows.index')
+            ->with('success', "\"{$show->name}\" has been removed.");
     }
 
     public function show(Show $show): View
