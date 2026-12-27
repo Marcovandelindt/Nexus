@@ -17,13 +17,16 @@
             <img class="se-slide__bg" src="{{ $show->backdropUrl('w1280') }}" alt="" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
             <div class="se-slide__overlay">
                 @php
-                    $isComplete = $show->total_episodes > 0 && $show->watched_episodes >= $show->total_episodes;
-                    $isWatching = !$isComplete && $show->watched_episodes > 0;
-                    $genres = array_slice($show->genres ?? [], 0, 3);
+                    $isComplete  = $show->total_episodes > 0 && $show->watched_episodes >= $show->total_episodes;
+                    $isWatching  = ! $isComplete && $show->watched_episodes > 0;
+                    $isAbandoned = $isWatching && $show->last_watched_at && \Carbon\Carbon::parse($show->last_watched_at)->lt(now()->subYear());
+                    $genres      = array_slice($show->genres ?? [], 0, 3);
                 @endphp
                 <div class="se-slide__badges">
                     @if($isComplete)
                         <span class="se-slide__badge se-slide__badge--complete">Completed</span>
+                    @elseif($isAbandoned)
+                        <span class="se-slide__badge se-slide__badge--abandoned">Abandoned</span>
                     @elseif($isWatching)
                         <span class="se-slide__badge se-slide__badge--watching">Watching</span>
                     @endif
