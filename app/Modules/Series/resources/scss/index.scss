@@ -551,10 +551,13 @@
 
 .se-season__header {
     padding: 0;
+    display: flex;
+    align-items: center;
 }
 
 .se-season__trigger {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -569,6 +572,11 @@
     &[aria-expanded="true"] .se-season__chevron {
         transform: rotate(180deg);
     }
+}
+
+.se-season__bulk-watch {
+    flex-shrink: 0;
+    margin-right: var(--space-4);
 }
 
 .se-season__name {

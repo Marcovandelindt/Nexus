@@ -114,6 +114,15 @@
                             @if($season->air_date) · {{ $season->air_date->format('Y') }} @endif
                         </span>
                     </button>
+                    <button
+                        type="button"
+                        class="btn btn--secondary btn--sm se-season__bulk-watch"
+                        data-watch-episode
+                        data-episode-title="{{ $season->name }}"
+                        data-watch-url="{{ route('series.season-watches.store', $season) }}"
+                    >
+                        Mark season watched
+                    </button>
                 </div>
                 <div data-disclosure-content>
                     <ul class="se-episode-list">
