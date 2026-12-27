@@ -15,6 +15,7 @@ Route::middleware(['web', 'auth'])->prefix('movies')->name('movies.')->group(fun
     Route::post('/add', [AddMovieController::class, 'store'])->name('store');
     Route::post('/{movie}/watches', [WatchController::class, 'store'])->name('watches.store');
     Route::delete('/watches/{watch}', [WatchController::class, 'destroy'])->name('watches.destroy');
+    Route::delete('/{movie}', [MovieController::class, 'destroy'])->name('destroy');
     Route::get('/{movie}', [MovieController::class, 'show'])->name('show');
 });
 

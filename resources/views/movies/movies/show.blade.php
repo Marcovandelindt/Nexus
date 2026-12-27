@@ -6,6 +6,15 @@
 
     <div class="mv-movie-actions">
         <a href="{{ route('movies.index') }}" class="btn btn--secondary btn--sm">← Back</a>
+        <form method="POST" action="{{ route('movies.destroy', $movie) }}">
+            @csrf
+            @method('DELETE')
+            <button
+                type="submit"
+                class="btn btn--danger btn--sm"
+                data-confirm="Remove &quot;{{ $movie->name }}&quot; and all its watch history?"
+            >Delete</button>
+        </form>
     </div>
 
     {{-- Hero --}}

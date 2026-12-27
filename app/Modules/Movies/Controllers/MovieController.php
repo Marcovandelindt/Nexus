@@ -7,6 +7,7 @@ namespace App\Modules\Movies\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Movies\Models\Movie;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -46,6 +47,14 @@ final class MovieController extends Controller
             ->get();
 
         return view('movies.movies.index', compact('movies', 'search', 'slideshowMovies'));
+    }
+
+    public function destroy(Movie $movie): RedirectResponse
+    {
+        $movie->delete();
+
+        return redirect()->route('movies.index')
+            ->with('success', "\"{$movie->name}\" has been removed.");
     }
 
     public function show(Movie $movie): View
