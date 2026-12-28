@@ -103,6 +103,40 @@
 
     </div>
 
+    {{-- Consistency --}}
+    <p class="ps-section-title">Consistency</p>
+    <div class="ps-stats ps-stats--4 ps-stats--tight">
+        <div class="ps-stat">
+            <span class="ps-stat__value">{{ number_format($currentStreak) }}</span>
+            <span class="ps-stat__label">Current streak</span>
+            <span class="ps-stat__meta">Consecutive days gaming</span>
+        </div>
+        <div class="ps-stat">
+            <span class="ps-stat__value">{{ number_format($longestStreak) }}</span>
+            <span class="ps-stat__label">Longest streak</span>
+            <span class="ps-stat__meta">Days in a row</span>
+        </div>
+        <div class="ps-stat">
+            <span class="ps-stat__value">{{ number_format($totalDaysGamed) }}</span>
+            <span class="ps-stat__label">Total days gamed</span>
+            <span class="ps-stat__meta">Unique days with a session</span>
+        </div>
+        <div class="ps-stat">
+            <span class="ps-stat__value">{{ $sessionsPerWeek }}</span>
+            <span class="ps-stat__label">Sessions per week</span>
+            <span class="ps-stat__meta">Avg since first session</span>
+        </div>
+    </div>
+    @if($daysSinceLastPlay !== null)
+    <p class="ps-last-played">
+        @if($daysSinceLastPlay === 0)
+            Last played today
+        @else
+            Last played {{ $daysSinceLastPlay }} {{ Str::plural('day', $daysSinceLastPlay) }} ago
+        @endif
+    </p>
+    @endif
+
     {{-- Trophy breakdown --}}
     <div class="ps-trophy-stats">
         <div class="ps-trophy-stat ps-trophy-stat--platinum">

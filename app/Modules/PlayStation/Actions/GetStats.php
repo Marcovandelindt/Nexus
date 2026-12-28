@@ -7,6 +7,7 @@ namespace App\Modules\PlayStation\Actions;
 use App\Modules\PlayStation\Models\Game;
 use App\Modules\PlayStation\Models\Session;
 use App\Modules\PlayStation\Models\Trophy;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 final class GetStats
@@ -109,6 +110,63 @@ final class GetStats
             $hourlyData[] = round((int) ($hourRaw[$h] ?? 0) / 3600, 1);
         }
 
+        // Consistency: streaks, days gamed, sessions per week, last played
+        $sessionDates = DB::table('ps_sessions')
+            ->when($year !== null, fn ($q) => $q->whereYear('started_at', $year))
+            ->selectRaw('DISTINCT DATE(started_at) AS day')
+            ->orderBy('day')
+            ->pluck('day');
+
+        $totalDaysGamed = $sessionDates->count();
+        $firstDate = $sessionDates->isNotEmpty() ? Carbon::parse($sessionDates->first()) : null;
+        $lastDate = $sessionDates->isNotEmpty() ? Carbon::parse($sessionDates->last()) : null;
+
+        $daysSinceLastPlay = $lastDate
+            ? (int) Carbon::now()->startOfDay()->diffInDays($lastDate->copy()->startOfDay())
+            : null;
+
+        $sessionsPerWeek = 0.0;
+        if ($firstDate && $sessionCount > 0) {
+            $periodEnd = ($year !== null && $year < (int) now()->year) ? $lastDate : Carbon::now();
+            $days = max(7, (int) $firstDate->copy()->startOfDay()->diffInDays($periodEnd->copy()->startOfDay()) + 1);
+            $sessionsPerWeek = round($sessionCount / ($days / 7), 1);
+        }
+
+        $longestStreak = 0;
+        $currentStreak = 0;
+
+        if ($totalDaysGamed > 0) {
+            $dateSet = array_flip($sessionDates->all());
+
+            // Longest streak
+            $run = 1;
+            $longest = 1;
+            $prev = Carbon::parse($sessionDates->first());
+            foreach ($sessionDates->skip(1) as $d) {
+                $curr = Carbon::parse($d);
+                if ($curr->diffInDays($prev) === 1) {
+                    $run++;
+                    if ($run > $longest) {
+                        $longest = $run;
+                    }
+                } else {
+                    $run = 1;
+                }
+                $prev = $curr;
+            }
+            $longestStreak = $longest;
+
+            // Current streak (walk backwards from today)
+            $check = Carbon::now()->startOfDay();
+            if (!isset($dateSet[$check->toDateString()])) {
+                $check->subDay();
+            }
+            while (isset($dateSet[$check->toDateString()])) {
+                $currentStreak++;
+                $check->subDay();
+            }
+        }
+
         $mostTimeDayDate = isset($mostTimeDayRow->day) ? (string) $mostTimeDayRow->day : null;
         $mostSessionsDayDate = isset($mostSessionsDayRow->day) ? (string) $mostSessionsDayRow->day : null;
 
@@ -136,7 +194,12 @@ final class GetStats
             'trophies' => $trophies,
             'dowData' => $dowData,
             'hourlyData' => $hourlyData,
-            'sessionLengthData' => $sessionLengthData,
+            'sessionLengthData'  => $sessionLengthData,
+            'totalDaysGamed'     => $totalDaysGamed,
+            'sessionsPerWeek'    => $sessionsPerWeek,
+            'daysSinceLastPlay'  => $daysSinceLastPlay,
+            'currentStreak'      => $currentStreak,
+            'longestStreak'      => $longestStreak,
         ];
     }
 }
