@@ -18,9 +18,14 @@
         <p class="ps-games-header__count">
             {{ $games->count() }} {{ Str::plural('game', $games->count()) }}
         </p>
-        <button type="button" class="btn btn--primary" data-modal-trigger="sync-modal">
-            Sync sessions
-        </button>
+        <div class="ps-games-header__actions">
+            @if(Route::has('playstation.stats'))
+            <a href="{{ route('playstation.stats') }}" class="btn btn--secondary btn--sm">Stats</a>
+            @endif
+            <button type="button" class="btn btn--primary btn--sm" data-modal-trigger="sync-modal">
+                Sync sessions
+            </button>
+        </div>
     </div>
 
     <div class="ps-stats">

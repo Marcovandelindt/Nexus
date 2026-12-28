@@ -56,6 +56,9 @@
                 class="se-filter-bar__search"
             >
         </form>
+        @if(Route::has('series.stats'))
+        <a href="{{ route('series.stats') }}" class="btn btn--secondary btn--sm">Stats</a>
+        @endif
         <button type="button" class="btn btn--primary btn--sm" data-modal-trigger="series-add-modal">
             Add series
         </button>
