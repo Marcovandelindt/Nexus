@@ -136,34 +136,32 @@ final class GetStats
         $currentStreak = 0;
 
         if ($totalDaysGamed > 0) {
-            $dateSet = array_flip($sessionDates->all());
+            $datesArr = $sessionDates->all();
+            $dateSet = array_flip($datesArr);
+            $n = count($datesArr);
 
-            // Longest streak
+            // Longest streak — DateInterval::$days returns int, safe for ===
             $run = 1;
             $longest = 1;
-            $prev = Carbon::parse($sessionDates->first());
-            foreach ($sessionDates->skip(1) as $d) {
-                $curr = Carbon::parse($d);
-                if ($curr->diffInDays($prev) === 1) {
+            for ($i = 1; $i < $n; $i++) {
+                $days = (new \DateTimeImmutable($datesArr[$i]))->diff(new \DateTimeImmutable($datesArr[$i - 1]))->days;
+                if ($days === 1) {
                     $run++;
-                    if ($run > $longest) {
-                        $longest = $run;
-                    }
+                    $longest = max($longest, $run);
                 } else {
                     $run = 1;
                 }
-                $prev = $curr;
             }
             $longestStreak = $longest;
 
-            // Current streak (walk backwards from today)
-            $check = Carbon::now()->startOfDay();
-            if (!isset($dateSet[$check->toDateString()])) {
-                $check->subDay();
+            // Current streak — walk backwards from today
+            $check = (new \DateTimeImmutable('today'))->format('Y-m-d');
+            if (!isset($dateSet[$check])) {
+                $check = (new \DateTimeImmutable('yesterday'))->format('Y-m-d');
             }
-            while (isset($dateSet[$check->toDateString()])) {
+            while (isset($dateSet[$check])) {
                 $currentStreak++;
-                $check->subDay();
+                $check = (new \DateTimeImmutable($check))->modify('-1 day')->format('Y-m-d');
             }
         }
 
