@@ -12,7 +12,7 @@ import { initDisclosure } from './components/disclosure.js';
 import { initBackToTop } from './components/back-to-top.js';
 import { initModal } from './components/modal.js';
 import { initTabs } from './components/tabs.js';
-import { initSyncModal, initGamePlaytimeChart, initTrophyProgressBars, initDowChart, initHourlyChart, initSessionLengthChart } from '../../app/Modules/PlayStation/resources/js/index.js';
+import { initSyncModal, initGamePlaytimeChart, initTrophyProgressBars, initDowChart, initHourlyChart, initSessionLengthChart, initScreensaver } from '../../app/Modules/PlayStation/resources/js/index.js';
 import { initSeriesSlideshow, initSeriesCastToggle, initSeriesWatchModal, initSeriesSeasonPersistence, initSeriesSearchModal } from '../../app/Modules/Series/resources/js/index.js';
 import { initMoviesSlideshow, initMoviesCastToggle, initMoviesWatchModal, initMoviesSearchModal } from '../../app/Modules/Movies/resources/js/index.js';
 
@@ -57,6 +57,13 @@ function bootstrap() {
     for (const el of document.querySelectorAll('[data-component="ps-dow-chart"]')) {
         if (!initialized.has(el)) {
             initDowChart(el);
+            initialized.add(el);
+        }
+    }
+
+    for (const el of document.querySelectorAll('[data-component="ps-screensaver"]')) {
+        if (!initialized.has(el)) {
+            initScreensaver(el);
             initialized.add(el);
         }
     }

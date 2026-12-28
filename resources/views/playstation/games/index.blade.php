@@ -22,6 +22,9 @@
             @if(Route::has('playstation.stats'))
             <a href="{{ route('playstation.stats') }}" class="btn btn--secondary btn--sm">Stats</a>
             @endif
+            @if(Route::has('playstation.screensaver'))
+            <a href="{{ route('playstation.screensaver') }}" class="btn btn--secondary btn--sm">Sleep mode</a>
+            @endif
             <button type="button" class="btn btn--primary btn--sm" data-modal-trigger="sync-modal">
                 Sync sessions
             </button>

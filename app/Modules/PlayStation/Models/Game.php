@@ -9,6 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @property string|null $sessions_max_started_at  Injected by withMax('sessions', 'started_at')
+ * @property int|null    $sessions_sum_duration_seconds  Injected by withSum('sessions', 'duration_seconds')
+ */
 final class Game extends Model
 {
     protected $table = 'ps_games';
