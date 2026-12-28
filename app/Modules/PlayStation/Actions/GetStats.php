@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\PlayStation\Actions;
+
+use App\Modules\PlayStation\Models\Game;
+use App\Modules\PlayStation\Models\Session;
+use App\Modules\PlayStation\Models\Trophy;
+use Illuminate\Support\Facades\DB;
+
+final class GetStats
+{
+    /** @return array<string, mixed> */
+    public function execute(?int $year): array
+    {
+        $session = fn () => Session::query()
+            ->when($year !== null, fn ($q) => $q->whereYear('started_at', $year));
+
+        $totalSeconds = (int) $session()->sum('duration_seconds');
+        $sessionCount = $session()->count();
+        $gameCount = Game::query()->where('is_hidden', false)->count();
+        $avgSeconds = $sessionCount > 0 ? intdiv($totalSeconds, $sessionCount) : 0;
+
+        $longestSession = $session()
+            ->with('game')
+            ->orderByDesc('duration_seconds')
+            ->first();
+
+        $mostPlayedGame = Game::query()
+            ->where('is_hidden', false)
+            ->withSum(
+                ['sessions' => fn ($q) => $q->when($year !== null, fn ($q2) => $q2->whereYear('started_at', $year))],
+                'duration_seconds'
+            )
+            ->orderByDesc('sessions_sum_duration_seconds')
+            ->first();
+
+        $mostTimeDayRow = DB::table('ps_sessions')
+            ->when($year !== null, fn ($q) => $q->whereYear('started_at', $year))
+            ->selectRaw('DATE(started_at) AS day, SUM(duration_seconds)::int AS total')
+            ->groupBy('day')
+            ->orderByDesc('total')
+            ->first();
+
+        $mostSessionsDayRow = DB::table('ps_sessions')
+            ->when($year !== null, fn ($q) => $q->whereYear('started_at', $year))
+            ->selectRaw('DATE(started_at) AS day, COUNT(*)::int AS total')
+            ->groupBy('day')
+            ->orderByDesc('total')
+            ->first();
+
+        $trophyBase = fn () => Trophy::query()
+            ->where('earned', true)
+            ->when($year !== null, fn ($q) => $q->whereYear('earned_at', $year));
+
+        /** @var array<string, int> $trophies */
+        $trophies = [
+            'platinum' => $trophyBase()->where('type', 'platinum')->count(),
+            'gold' => $trophyBase()->where('type', 'gold')->count(),
+            'silver' => $trophyBase()->where('type', 'silver')->count(),
+            'bronze' => $trophyBase()->where('type', 'bronze')->count(),
+        ];
+        $trophies['total'] = array_sum($trophies);
+
+        // PostgreSQL DOW: 0=Sunday…6=Saturday → reorder to Mon–Sun
+        $dowRaw = DB::table('ps_sessions')
+            ->when($year !== null, fn ($q) => $q->whereYear('started_at', $year))
+            ->selectRaw('EXTRACT(DOW FROM started_at)::int AS dow, SUM(duration_seconds)::int AS total')
+            ->groupBy('dow')
+            ->pluck('total', 'dow');
+
+        $dowData = [];
+        foreach ([1, 2, 3, 4, 5, 6, 0] as $pgDow) {
+            $dowData[] = round((int) ($dowRaw[$pgDow] ?? 0) / 3600, 1);
+        }
+
+        return [
+            'totalSeconds' => $totalSeconds,
+            'sessionCount' => $sessionCount,
+            'gameCount' => $gameCount,
+            'avgSeconds' => $avgSeconds,
+            'longestSession' => $longestSession,
+            'mostPlayedGame' => $mostPlayedGame,
+            'mostTimeDaySeconds' => isset($mostTimeDayRow->total) ? (int) $mostTimeDayRow->total : 0,
+            'mostTimeDayDate' => isset($mostTimeDayRow->day) ? (string) $mostTimeDayRow->day : null,
+            'mostSessionsDayCount' => isset($mostSessionsDayRow->total) ? (int) $mostSessionsDayRow->total : 0,
+            'mostSessionsDayDate' => isset($mostSessionsDayRow->day) ? (string) $mostSessionsDayRow->day : null,
+            'trophies' => $trophies,
+            'dowData' => $dowData,
+        ];
+    }
+}

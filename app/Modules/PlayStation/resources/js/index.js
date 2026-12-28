@@ -54,6 +54,46 @@ export function initGamePlaytimeChart(el) {
  * </div>
  */
 
+export function initDowChart(el) {
+    const raw = JSON.parse(el.dataset.chart);
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    new Chart(el, {
+        type: 'bar',
+        data: {
+            labels: days,
+            datasets: [{
+                data: raw,
+                backgroundColor: '#6366f1',
+                borderWidth: 0,
+                borderRadius: 3,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: { label: ctx => ` ${ctx.parsed.y}h` },
+                },
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#94a3b8' },
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    border: { color: 'rgba(255,255,255,0.1)' },
+                },
+                y: {
+                    ticks: { color: '#94a3b8', callback: v => `${v}h` },
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    border: { color: 'rgba(255,255,255,0.1)' },
+                },
+            },
+        },
+    });
+}
+
 export function initTrophyProgressBars() {
     for (const el of document.querySelectorAll('[data-progress-rate]')) {
         el.style.width = el.dataset.progressRate + '%';
