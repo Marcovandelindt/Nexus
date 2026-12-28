@@ -80,7 +80,7 @@
         @endif
 
         @if($mostTimeDayDate)
-        <div class="ps-stat">
+        <div class="ps-stat ps-stat--clickable" data-modal-trigger="ps-modal-most-time" role="button" tabindex="0">
             <svg class="ps-stat__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
             </svg>
@@ -91,7 +91,7 @@
         @endif
 
         @if($mostSessionsDayDate)
-        <div class="ps-stat">
+        <div class="ps-stat ps-stat--clickable" data-modal-trigger="ps-modal-most-sessions" role="button" tabindex="0">
             <svg class="ps-stat__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z" />
             </svg>
@@ -146,6 +146,70 @@
             </div>
         </div>
     </div>
+
+    {{-- Modal: most time in one day --}}
+    @if($mostTimeDayDate)
+    <div class="modal-backdrop" id="ps-modal-most-time" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ps-modal-most-time-title" data-component="modal">
+        <div class="modal modal--wide">
+            <div class="modal__header">
+                <h2 class="modal__title" id="ps-modal-most-time-title">
+                    {{ \Illuminate\Support\Carbon::parse($mostTimeDayDate)->format('d M Y') }} — {{ App\Modules\PlayStation\Models\Game::formatSeconds($mostTimeDaySeconds) }}
+                </h2>
+                <button type="button" class="modal__close" aria-label="Close" data-modal-close>&times;</button>
+            </div>
+            <table class="ps-sessions-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Game</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($mostTimeDaySessions as $s)
+                    <tr>
+                        <td>{{ $s->started_at->format('H:i') }}</td>
+                        <td>{{ $s->game->name }}</td>
+                        <td>{{ $s->formattedDuration() }}</td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
+
+    {{-- Modal: most sessions in one day --}}
+    @if($mostSessionsDayDate)
+    <div class="modal-backdrop" id="ps-modal-most-sessions" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ps-modal-most-sessions-title" data-component="modal">
+        <div class="modal modal--wide">
+            <div class="modal__header">
+                <h2 class="modal__title" id="ps-modal-most-sessions-title">
+                    {{ \Illuminate\Support\Carbon::parse($mostSessionsDayDate)->format('d M Y') }} — {{ $mostSessionsDayCount }} {{ Str::plural('session', $mostSessionsDayCount) }}
+                </h2>
+                <button type="button" class="modal__close" aria-label="Close" data-modal-close>&times;</button>
+            </div>
+            <table class="ps-sessions-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Game</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($mostSessionsDaySessions as $s)
+                    <tr>
+                        <td>{{ $s->started_at->format('H:i') }}</td>
+                        <td>{{ $s->game->name }}</td>
+                        <td>{{ $s->formattedDuration() }}</td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
 
     @endif
 
