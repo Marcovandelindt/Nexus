@@ -147,6 +147,21 @@
         </div>
     </div>
 
+    {{-- Session length distribution --}}
+    <div class="card ps-stats-section">
+        <div class="card__header">
+            <h2 class="card__title">Session length distribution</h2>
+        </div>
+        <div class="card__body">
+            <div class="ps-chart-wrapper">
+                <canvas
+                    data-component="ps-session-length-chart"
+                    data-chart="{{ json_encode($sessionLengthData) }}"
+                ></canvas>
+            </div>
+        </div>
+    </div>
+
     {{-- Activity by hour of day --}}
     <div class="card ps-stats-section">
         <div class="card__header">

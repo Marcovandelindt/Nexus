@@ -75,6 +75,28 @@ final class GetStats
             $dowData[] = round((int) ($dowRaw[$pgDow] ?? 0) / 3600, 1);
         }
 
+        // Session length distribution
+        $lengthRow = DB::table('ps_sessions')
+            ->when($year !== null, fn ($q) => $q->whereYear('started_at', $year))
+            ->selectRaw("
+                SUM(CASE WHEN duration_seconds < 900 THEN 1 ELSE 0 END)::int AS b1,
+                SUM(CASE WHEN duration_seconds >= 900  AND duration_seconds < 1800  THEN 1 ELSE 0 END)::int AS b2,
+                SUM(CASE WHEN duration_seconds >= 1800 AND duration_seconds < 3600  THEN 1 ELSE 0 END)::int AS b3,
+                SUM(CASE WHEN duration_seconds >= 3600 AND duration_seconds < 7200  THEN 1 ELSE 0 END)::int AS b4,
+                SUM(CASE WHEN duration_seconds >= 7200 AND duration_seconds < 10800 THEN 1 ELSE 0 END)::int AS b5,
+                SUM(CASE WHEN duration_seconds >= 10800 THEN 1 ELSE 0 END)::int AS b6
+            ")
+            ->first();
+
+        $sessionLengthData = [
+            (int) ($lengthRow->b1 ?? 0),
+            (int) ($lengthRow->b2 ?? 0),
+            (int) ($lengthRow->b3 ?? 0),
+            (int) ($lengthRow->b4 ?? 0),
+            (int) ($lengthRow->b5 ?? 0),
+            (int) ($lengthRow->b6 ?? 0),
+        ];
+
         // Hours 0–23: total seconds started in each hour of the day
         $hourRaw = DB::table('ps_sessions')
             ->when($year !== null, fn ($q) => $q->whereYear('started_at', $year))
@@ -114,6 +136,7 @@ final class GetStats
             'trophies' => $trophies,
             'dowData' => $dowData,
             'hourlyData' => $hourlyData,
+            'sessionLengthData' => $sessionLengthData,
         ];
     }
 }

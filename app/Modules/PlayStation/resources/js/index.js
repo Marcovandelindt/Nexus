@@ -54,6 +54,46 @@ export function initGamePlaytimeChart(el) {
  * </div>
  */
 
+export function initSessionLengthChart(el) {
+    const raw = JSON.parse(el.dataset.chart);
+    const labels = ['< 15m', '15–30m', '30–60m', '1–2h', '2–3h', '3h+'];
+
+    new Chart(el, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                data: raw,
+                backgroundColor: '#6366f1',
+                borderWidth: 0,
+                borderRadius: 3,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: { label: ctx => ` ${ctx.parsed.y} sessions` },
+                },
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#94a3b8' },
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    border: { color: 'rgba(255,255,255,0.1)' },
+                },
+                y: {
+                    ticks: { color: '#94a3b8', precision: 0 },
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    border: { color: 'rgba(255,255,255,0.1)' },
+                },
+            },
+        },
+    });
+}
+
 export function initHourlyChart(el) {
     const raw = JSON.parse(el.dataset.chart);
     const labels = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0') + ':00');
