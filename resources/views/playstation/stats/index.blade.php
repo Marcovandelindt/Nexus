@@ -147,6 +147,21 @@
         </div>
     </div>
 
+    {{-- Activity by hour of day --}}
+    <div class="card ps-stats-section">
+        <div class="card__header">
+            <h2 class="card__title">What time did you play</h2>
+        </div>
+        <div class="card__body">
+            <div class="ps-chart-wrapper">
+                <canvas
+                    data-component="ps-hourly-chart"
+                    data-chart="{{ json_encode($hourlyData) }}"
+                ></canvas>
+            </div>
+        </div>
+    </div>
+
     {{-- Modal: most time in one day --}}
     @if($mostTimeDayDate)
     <div class="modal-backdrop" id="ps-modal-most-time" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ps-modal-most-time-title" data-component="modal">

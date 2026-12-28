@@ -75,7 +75,19 @@ final class GetStats
             $dowData[] = round((int) ($dowRaw[$pgDow] ?? 0) / 3600, 1);
         }
 
-        $mostTimeDayDate    = isset($mostTimeDayRow->day) ? (string) $mostTimeDayRow->day : null;
+        // Hours 0–23: total seconds started in each hour of the day
+        $hourRaw = DB::table('ps_sessions')
+            ->when($year !== null, fn ($q) => $q->whereYear('started_at', $year))
+            ->selectRaw('EXTRACT(HOUR FROM started_at)::int AS hour, SUM(duration_seconds)::int AS total')
+            ->groupBy('hour')
+            ->pluck('total', 'hour');
+
+        $hourlyData = [];
+        for ($h = 0; $h < 24; $h++) {
+            $hourlyData[] = round((int) ($hourRaw[$h] ?? 0) / 3600, 1);
+        }
+
+        $mostTimeDayDate = isset($mostTimeDayRow->day) ? (string) $mostTimeDayRow->day : null;
         $mostSessionsDayDate = isset($mostSessionsDayRow->day) ? (string) $mostSessionsDayRow->day : null;
 
         $mostTimeDaySessions = $mostTimeDayDate !== null
@@ -87,20 +99,21 @@ final class GetStats
             : $mostTimeDaySessions;
 
         return [
-            'totalSeconds'           => $totalSeconds,
-            'sessionCount'           => $sessionCount,
-            'gameCount'              => $gameCount,
-            'avgSeconds'             => $avgSeconds,
-            'longestSession'         => $longestSession,
-            'mostPlayedGame'         => $mostPlayedGame,
-            'mostTimeDaySeconds'     => isset($mostTimeDayRow->total) ? (int) $mostTimeDayRow->total : 0,
-            'mostTimeDayDate'        => $mostTimeDayDate,
-            'mostTimeDaySessions'    => $mostTimeDaySessions,
-            'mostSessionsDayCount'   => isset($mostSessionsDayRow->total) ? (int) $mostSessionsDayRow->total : 0,
-            'mostSessionsDayDate'    => $mostSessionsDayDate,
+            'totalSeconds' => $totalSeconds,
+            'sessionCount' => $sessionCount,
+            'gameCount' => $gameCount,
+            'avgSeconds' => $avgSeconds,
+            'longestSession' => $longestSession,
+            'mostPlayedGame' => $mostPlayedGame,
+            'mostTimeDaySeconds' => isset($mostTimeDayRow->total) ? (int) $mostTimeDayRow->total : 0,
+            'mostTimeDayDate' => $mostTimeDayDate,
+            'mostTimeDaySessions' => $mostTimeDaySessions,
+            'mostSessionsDayCount' => isset($mostSessionsDayRow->total) ? (int) $mostSessionsDayRow->total : 0,
+            'mostSessionsDayDate' => $mostSessionsDayDate,
             'mostSessionsDaySessions' => $mostSessionsDaySessions,
-            'trophies'               => $trophies,
-            'dowData'                => $dowData,
+            'trophies' => $trophies,
+            'dowData' => $dowData,
+            'hourlyData' => $hourlyData,
         ];
     }
 }
