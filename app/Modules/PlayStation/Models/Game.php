@@ -26,12 +26,16 @@ final class Game extends Model
         'np_communication_id',
         'price',
         'is_hidden',
+        'story_completed_at',
+        'story_completion_minutes',
     ];
 
     /** @var array<string, string> */
     protected $casts = [
         'price' => 'decimal:2',
         'is_hidden' => 'boolean',
+        'story_completed_at' => 'date',
+        'story_completion_minutes' => 'integer',
     ];
 
     /** @return HasMany<Session, $this> */

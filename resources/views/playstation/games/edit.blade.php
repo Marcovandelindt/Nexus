@@ -89,6 +89,50 @@
                 </label>
             </div>
 
+            <div class="form-group">
+                <label class="form-label" for="story_completed_at">Story completed on</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="story_completed_at"
+                    name="story_completed_at"
+                    value="{{ old('story_completed_at', $game->story_completed_at?->format('Y-m-d')) }}"
+                >
+                @error('story_completed_at')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Story completion time</label>
+                <div class="form-row">
+                    <input
+                        type="number"
+                        class="form-control"
+                        name="story_completion_hours"
+                        min="0"
+                        max="9999"
+                        placeholder="Hours"
+                        value="{{ old('story_completion_hours', $game->story_completion_minutes !== null ? intdiv($game->story_completion_minutes, 60) : '') }}"
+                    >
+                    <input
+                        type="number"
+                        class="form-control"
+                        name="story_completion_minutes"
+                        min="0"
+                        max="59"
+                        placeholder="Minutes"
+                        value="{{ old('story_completion_minutes', $game->story_completion_minutes !== null ? $game->story_completion_minutes % 60 : '') }}"
+                    >
+                </div>
+                @error('story_completion_hours')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+                @error('story_completion_minutes')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+
             <button type="submit" class="btn btn--primary">Save</button>
         </form>
     </div>

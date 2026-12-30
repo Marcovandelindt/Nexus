@@ -41,7 +41,16 @@ final class GameController extends Controller
 
     public function update(UpdateGameRequest $request, Game $game, UpdateGame $action): RedirectResponse
     {
-        $action->execute($game, $request->file('cover'), $request->input('price'), $request->input('np_communication_id'), (bool) $request->input('is_hidden'));
+        $action->execute(
+            $game,
+            $request->file('cover'),
+            $request->input('price'),
+            $request->input('np_communication_id'),
+            (bool) $request->input('is_hidden'),
+            $request->input('story_completed_at'),
+            $request->integer('story_completion_hours') ?: null,
+            $request->integer('story_completion_minutes') ?: null,
+        );
 
         return redirect()->route('playstation.games.show', $game);
     }

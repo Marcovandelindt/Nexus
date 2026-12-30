@@ -10,12 +10,27 @@ use Illuminate\Support\Facades\Storage;
 
 final class UpdateGame
 {
-    public function execute(Game $game, ?UploadedFile $cover, ?string $price, ?string $npCommunicationId, bool $isHidden = false): void
-    {
+    public function execute(
+        Game $game,
+        ?UploadedFile $cover,
+        ?string $price,
+        ?string $npCommunicationId,
+        bool $isHidden = false,
+        ?string $storyCompletedAt = null,
+        ?int $storyCompletionHours = null,
+        ?int $storyCompletionMinutes = null,
+    ): void {
+        $totalMinutes = null;
+        if ($storyCompletionHours !== null || $storyCompletionMinutes !== null) {
+            $totalMinutes = (($storyCompletionHours ?? 0) * 60) + ($storyCompletionMinutes ?? 0);
+        }
+
         $data = [
             'price' => $price !== '' ? $price : null,
             'np_communication_id' => $npCommunicationId !== '' ? $npCommunicationId : null,
             'is_hidden' => $isHidden,
+            'story_completed_at' => $storyCompletedAt !== '' ? $storyCompletedAt : null,
+            'story_completion_minutes' => $totalMinutes,
         ];
 
         if ($cover !== null) {

@@ -23,12 +23,28 @@
         </div>
     @endif
 
-    <div class="ps-game-price">
-        <span class="ps-game-price__label">Price</span>
-        <span class="ps-game-price__value">{{ $game->formattedPrice() ?? '—' }}</span>
+    <div class="ps-game-meta">
+        <div class="ps-game-meta__item">
+            <span class="ps-game-price__label">Price</span>
+            <span class="ps-game-price__value">{{ $game->formattedPrice() ?? '—' }}</span>
+        </div>
         @if($game->costs->isNotEmpty())
-            <span class="ps-game-price__label">Total</span>
-            <span class="ps-game-price__value">{{ $game->totalPrice($game->costs) }}</span>
+            <div class="ps-game-meta__item">
+                <span class="ps-game-price__label">Total</span>
+                <span class="ps-game-price__value">{{ $game->totalPrice($game->costs) }}</span>
+            </div>
+        @endif
+        @if($game->story_completed_at !== null)
+            <div class="ps-game-meta__item">
+                <span class="ps-game-price__label">Story completed</span>
+                <span class="ps-game-price__value">{{ $game->story_completed_at->format('d M Y') }}</span>
+            </div>
+        @endif
+        @if($game->story_completion_minutes !== null)
+            <div class="ps-game-meta__item">
+                <span class="ps-game-price__label">Story time</span>
+                <span class="ps-game-price__value">{{ App\Modules\PlayStation\Models\Game::formatSeconds($game->story_completion_minutes * 60) }}</span>
+            </div>
         @endif
     </div>
 
