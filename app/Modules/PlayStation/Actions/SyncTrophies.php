@@ -17,15 +17,22 @@ final class SyncTrophies
         $client = new PsnClient($npsso);
 
         if ($game->np_communication_id === null) {
-            $npCommunicationId = $this->resolveNpCommunicationId($game, $client);
+            ['id' => $npCommunicationId, 'serviceName' => $npServiceName] = $this->resolveNpCommunicationId($game, $client);
             $game->update(['np_communication_id' => $npCommunicationId]);
             $game->refresh();
+        } else {
+            $npServiceName = str_contains(strtolower((string) $game->platform), 'ps5') ? 'trophy2' : 'trophy';
         }
 
-        $npServiceName = str_contains(strtolower((string) $game->platform), 'ps5') ? 'trophy2' : 'trophy';
+        try {
+            $definitions = $client->fetchTrophyDefinitions((string) $game->np_communication_id, $npServiceName);
+        } catch (RuntimeException) {
+            // The stored platform may not match the actual trophy service — retry with the other one.
+            $npServiceName = $npServiceName === 'trophy2' ? 'trophy' : 'trophy2';
+            $definitions = $client->fetchTrophyDefinitions((string) $game->np_communication_id, $npServiceName);
+        }
 
-        $definitions = $client->fetchTrophyDefinitions($game->np_communication_id, $npServiceName);
-        $earned = $client->fetchEarnedTrophies($game->np_communication_id, $npServiceName);
+        $earned = $client->fetchEarnedTrophies((string) $game->np_communication_id, $npServiceName);
 
         $earnedMap = collect($earned)->keyBy('trophyId');
 
@@ -69,7 +76,10 @@ final class SyncTrophies
         return count($definitions);
     }
 
-    private function resolveNpCommunicationId(Game $game, PsnClient $client): string
+    /**
+     * @return array{id: string, serviceName: string}
+     */
+    private function resolveNpCommunicationId(Game $game, PsnClient $client): array
     {
         $titles = $client->fetchUserTitles();
         $gameName = $this->normalizeName($game->name);
@@ -79,14 +89,20 @@ final class SyncTrophies
         foreach ($titles as $title) {
             if ($this->normalizeName($title['trophyTitleName'] ?? '') === $gameName
                 && strtoupper(trim($title['trophyTitlePlatform'] ?? '')) === $platform) {
-                return (string) $title['npCommunicationId'];
+                return [
+                    'id' => (string) $title['npCommunicationId'],
+                    'serviceName' => $this->serviceNameFromPlatform($title['trophyTitlePlatform'] ?? ''),
+                ];
             }
         }
 
         // Fall back to name-only match
         foreach ($titles as $title) {
             if ($this->normalizeName($title['trophyTitleName'] ?? '') === $gameName) {
-                return (string) $title['npCommunicationId'];
+                return [
+                    'id' => (string) $title['npCommunicationId'],
+                    'serviceName' => $this->serviceNameFromPlatform($title['trophyTitlePlatform'] ?? ''),
+                ];
             }
         }
 
@@ -94,6 +110,11 @@ final class SyncTrophies
             "Could not find \"{$game->name}\" in your PSN trophy list. "
             .'Set the NP Communication ID manually on the edit page.'
         );
+    }
+
+    private function serviceNameFromPlatform(string $trophyTitlePlatform): string
+    {
+        return str_contains(strtoupper($trophyTitlePlatform), 'PS5') ? 'trophy2' : 'trophy';
     }
 
     private function normalizeName(string $name): string
