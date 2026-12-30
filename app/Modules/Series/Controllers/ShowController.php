@@ -19,7 +19,7 @@ final class ShowController extends Controller
 
         $shows = Show::when(
             $search !== '',
-            fn ($query) => $query->whereIlike('name', "%{$search}%"),
+            fn ($query) => $query->whereRaw('name ILIKE ?', ["%{$search}%"]),
         )
             ->withCount('episodes')
             ->orderBy('name')
