@@ -146,7 +146,7 @@
                                 </svg>
                                 <div class="timeline__entry-body">
                                     <span class="timeline__entry-title">{{ $play->track?->title }}</span>
-                                    <span class="timeline__entry-meta">{{ $play->track?->artists?->pluck('name')->join(', ') }}</span>
+                                    <span class="timeline__entry-meta">{{ $play->track?->artists?->pluck('name')->join(', ') }} · {{ $play->played_at->format('H:i') }}</span>
                                 </div>
                             </div>
                         @else
@@ -166,7 +166,7 @@
                                             <div class="timeline__entry timeline__entry--nested">
                                                 <div class="timeline__entry-body">
                                                     <span class="timeline__entry-title">{{ $play->track?->title }}</span>
-                                                    <span class="timeline__entry-meta">{{ $play->track?->artists?->pluck('name')->join(', ') }}</span>
+                                                    <span class="timeline__entry-meta">{{ $play->track?->artists?->pluck('name')->join(', ') }} · {{ $play->played_at->format('H:i') }}</span>
                                                 </div>
                                             </div>
                                         @endforeach
