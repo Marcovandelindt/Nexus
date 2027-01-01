@@ -1,5 +1,20 @@
 <x-layouts.app title="Dashboard" subtitle="This week">
 
+    <div class="stat-grid">
+        <div class="stat-card">
+            <span class="stat-card__value">{{ $stats['episodes'] }}</span>
+            <span class="stat-card__label">Episodes watched</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__value">{{ \App\Modules\PlayStation\Models\Game::formatSeconds($stats['playstationSeconds']) }}</span>
+            <span class="stat-card__label">PlayStation time</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__value">{{ $stats['musicPlays'] }}</span>
+            <span class="stat-card__label">Tracks played</span>
+        </div>
+    </div>
+
     <div class="timeline">
         @foreach($days as $day)
             <div class="timeline__day {{ $day['isToday'] ? 'timeline__day--today' : '' }}">

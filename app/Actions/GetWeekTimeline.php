@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 final class GetWeekTimeline
 {
     /**
-     * @return list<array{date: Carbon, label: string, shortLabel: string, isToday: bool, series: Collection<int, SeriesWatch>, movies: Collection<int, MovieWatch>, playstation: Collection<int, Session>, music: Collection<int, Play>}>
+     * @return array{days: list<array{date: Carbon, label: string, shortLabel: string, isToday: bool, series: Collection<int, SeriesWatch>, movies: Collection<int, MovieWatch>, playstation: Collection<int, Session>, music: Collection<int, Play>}>, stats: array{episodes: int, playstationSeconds: int, musicPlays: int}}
      */
     public function execute(): array
     {
@@ -73,6 +73,13 @@ final class GetWeekTimeline
             ];
         }
 
-        return $days;
+        return [
+            'days' => $days,
+            'stats' => [
+                'episodes' => $seriesWatches->count(),
+                'playstationSeconds' => (int) $psSessions->sum('duration_seconds'),
+                'musicPlays' => $musicPlays->count(),
+            ],
+        ];
     }
 }

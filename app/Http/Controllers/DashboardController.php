@@ -11,8 +11,11 @@ final class DashboardController extends Controller
 {
     public function __invoke(GetWeekTimeline $timeline): View
     {
+        $data = $timeline->execute();
+
         return view('pages.dashboard', [
-            'days' => $timeline->execute(),
+            'days' => $data['days'],
+            'stats' => $data['stats'],
         ]);
     }
 }
