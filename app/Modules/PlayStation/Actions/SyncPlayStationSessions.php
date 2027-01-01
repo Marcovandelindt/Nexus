@@ -26,6 +26,7 @@ final class SyncPlayStationSessions
         $imported = 0;
         $skipped = 0;
         $page = 1;
+        $pageImported = 0;
 
         do {
             $sessions = $this->fetchPage($cookie, $page);
@@ -35,6 +36,8 @@ final class SyncPlayStationSessions
                     'No sessions found on page 1. The session cookie may be invalid or expired.'
                 );
             }
+
+            $pageImported = 0;
 
             foreach ($sessions as $data) {
                 $game = Game::firstOrCreate(
@@ -59,13 +62,14 @@ final class SyncPlayStationSessions
 
                 if ($session->wasRecentlyCreated) {
                     $imported++;
+                    $pageImported++;
                 } else {
                     $skipped++;
                 }
             }
 
             $page++;
-        } while (count($sessions) === 100);
+        } while (count($sessions) === 100 && $pageImported > 0);
 
         return new SyncResult($imported, 0, $skipped, null);
     }
