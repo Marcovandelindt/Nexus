@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\GetWeekTimeline;
 use Illuminate\Contracts\View\View;
 
 final class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(GetWeekTimeline $timeline): View
     {
-        return view('pages.dashboard');
+        return view('pages.dashboard', [
+            'days' => $timeline->execute(),
+        ]);
     }
 }
